@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Lazy AI Programmer 101: Don't Build What You Can Write! An interactive #3DCP reference to prompt-first development, AI role separation and verified builds.">
+  <meta name="theme-color" content="#080a09">
+  <title>Lazy AI Programmer 101 | 3D Changes Perspectives — #3DCP</title>
+  <style>
+  :root{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-synthesis:none;--radius:19px;--rule:34px;--bg:#050706;--surface:#0d120f;--surface2:#121b15;--text:#c6cbd1;--muted:#88988e;--heading:#8cf5a0;--orange:#ffaf63;--link:#bd98ff;--visited:#60a9ff;--stroke:rgba(144,236,160,.22);--shadow:0 20px 60px rgba(0,0,0,.40);--glow:rgba(90,255,139,.24);--focus:rgba(160,244,173,.8);--line:rgba(144,236,160,.11)}
+  :root[data-theme=light]{color-scheme:light;--bg:#eaedf0;--surface:#fff;--surface2:#f5f7f9;--text:#2d3740;--muted:#59646c;--heading:#215d38;--orange:#a9510b;--link:#6737be;--visited:#1c64c5;--stroke:rgba(31,85,52,.2);--shadow:0 15px 40px rgba(33,48,67,.08);--glow:rgba(40,138,80,.12);--focus:#17783e;--line:rgba(42,90,59,.10)}
+  :root[data-theme=paper]{color-scheme:light;--bg:#d7d3c7;--surface:#f8f2dc;--surface2:#f6eed4;--text:#30323a;--muted:#665b5a;--heading:#174685;--orange:#a35420;--link:#6833a9;--visited:#176ad0;--stroke:rgba(25,74,146,.25);--shadow:0 19px 37px rgba(64,48,31,.16);--glow:rgba(236,160,85,.18);--focus:#c23373;--line:rgba(35,102,216,.17)}
+  *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:100px} body{margin:0;color:var(--text);background:var(--bg);line-height:1.62;min-width:320px;overflow-x:hidden} button,input,textarea,select{font:inherit} button{cursor:pointer} button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:4px} a:link{color:var(--link)}a:visited{color:var(--visited)}a:hover{text-decoration-thickness:2px}::selection{background:var(--heading);color:var(--bg)}
+  body:before{position:fixed;inset:0;content:"";pointer-events:none;background:radial-gradient(circle at 13% 2%,rgba(79,182,99,.1),transparent 33%),radial-gradient(circle at 86% 42%,rgba(131,79,220,.08),transparent 38%);z-index:-1} [data-theme=light] body:before,[data-theme=paper] body:before{opacity:.24}
+  .skip{position:fixed;top:-70px;left:10px;z-index:1000;background:var(--surface);padding:12px}.skip:focus{top:10px}
+  .header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:20px;justify-content:space-between;min-height:76px;padding:12px clamp(16px,4.3vw,76px);border-bottom:1px solid var(--stroke);background:color-mix(in srgb,var(--bg) 87%,transparent);backdrop-filter:blur(20px)}
+  .brand{display:flex;gap:10px;align-items:center;text-decoration:none!important;color:var(--heading)!important;white-space:nowrap;font-weight:860;letter-spacing:.065em}.brand-mark{font-size:24px;display:grid;place-content:center;min-width:43px;min-height:43px;border:1px solid var(--heading);border-radius:12px;box-shadow:0 0 25px var(--glow);font-weight:1000}.brand small{display:block;font-size:10px;letter-spacing:.18em;color:var(--orange);font-weight:720;line-height:1.3}
+  .nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.nav a{white-space:nowrap;text-decoration:none!important;color:var(--muted)!important;padding:7px 10px;border-radius:9px;font-size:13px;font-weight:700}.nav a:hover{background:var(--surface2);color:var(--heading)!important}
+  .header-tools{display:flex;gap:7px;align-items:center}.theme-switch{display:flex;border:1px solid var(--stroke);background:var(--surface);padding:4px;gap:3px;border-radius:13px}.theme-switch button{border:0;border-radius:9px;background:transparent;color:var(--muted);padding:7px 11px;font-weight:750;font-size:12px}.theme-switch button[aria-pressed=true]{background:var(--heading);color:var(--bg);box-shadow:0 1px 12px var(--glow)}.icon-btn{background:var(--surface);border:1px solid var(--stroke);color:var(--text);padding:9px 12px;border-radius:11px}
+  .page{width:min(1440px,calc(100% - 40px));margin:auto}.hero{position:relative;padding:clamp(58px,8vw,115px) 0 56px;max-width:1150px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--orange);font-weight:750;letter-spacing:.20em;text-transform:uppercase;font-size:12px}.eyebrow .signal{width:9px;height:9px;background:var(--heading);border-radius:50%;box-shadow:0 0 18px var(--heading)}
+  h1,h2,h3{line-height:1.17;letter-spacing:-.035em} h1{font-size:clamp(49px,6.4vw,91px);max-width:1050px;margin:20px 0 22px;color:var(--heading);font-weight:950}h1 em{font-style:normal;color:var(--text)}h2{color:var(--heading);font-size:clamp(28px,3.2vw,43px);margin:0 0 12px}h3{color:var(--heading);font-size:clamp(19px,2vw,24px);margin:0}.hero-lead{font-size:clamp(17px,2vw,22px);color:var(--text);max-width:790px;line-height:1.62;margin:0 0 30px}.hero-lead strong{color:var(--orange)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 29px}.primary-btn,.secondary-btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;border-radius:12px;text-decoration:none!important;font-weight:800;font-size:14px;padding:13px 19px;border:1px solid var(--stroke);transition:transform .18s,box-shadow .18s}.primary-btn{background:var(--heading);color:var(--bg)!important;box-shadow:0 0 25px var(--glow)}.secondary-btn{background:var(--surface);color:var(--text)!important}.primary-btn:hover,.secondary-btn:hover{transform:translateY(-2px);box-shadow:0 0 25px var(--glow)}
+  .hero-stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px}.stat{background:var(--surface);border:1px solid var(--stroke);border-radius:12px;padding:10px 15px;min-width:130px}.stat strong{font-size:20px;color:var(--heading);display:block;line-height:1.2}.stat span{font-size:11px;color:var(--muted);letter-spacing:.07em;text-transform:uppercase}
+  .layout{display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:clamp(20px,3vw,53px);align-items:start}.side{position:sticky;top:96px;display:grid;gap:16px;padding-bottom:34px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin}.side-card{border:1px solid var(--stroke);background:var(--surface);border-radius:var(--radius);padding:19px}.side-title{margin:0 0 13px;font-size:12px;color:var(--orange);letter-spacing:.18em;text-transform:uppercase;font-weight:850}.side a{display:block;text-decoration:none!important;color:var(--muted)!important;font-size:13px;border-radius:8px;padding:8px}.side a:hover{color:var(--heading)!important;background:var(--surface2)}.side .sidebar-note{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+  .content{min-width:0}.section{margin-bottom:88px;scroll-margin-top:95px}.section-title-row{display:flex;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}.section-index{font-size:12px;color:var(--orange);font-weight:800;letter-spacing:.17em}.section-description{color:var(--muted);margin:0 0 24px;max-width:780px}
+  .panel{position:relative;border:1px solid var(--stroke);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(22px,3.8vw,40px);overflow:hidden}.panel +.panel{margin-top:16px}.panel p:last-child{margin-bottom:0}.panel .kicker{color:var(--orange);font-size:12px;text-transform:uppercase;letter-spacing:.17em;font-weight:800}.panel p{margin:15px 0 0}.panel blockquote{border-left:3px solid var(--orange);margin:22px 0 0;padding:0 0 0 19px;font-size:clamp(16px,1.6vw,20px);line-height:1.95}.panel .fineprint{font-size:12px;color:var(--muted)}
+  .workflow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.workflow article{border:1px solid var(--stroke);background:var(--surface);border-radius:15px;padding:20px;position:relative}.workflow article:after{content:"→";position:absolute;right:-15px;top:40%;color:var(--orange);font-size:23px;z-index:1}.workflow article:last-child:after{display:none}.workflow .step{color:var(--orange);font-size:11px;letter-spacing:.13em;font-weight:900}.workflow h3{font-size:20px;margin:10px 0}.workflow p{font-size:13px;color:var(--muted);margin:0}
+  .control-strip{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px;border:1px solid var(--stroke);border-radius:16px;background:var(--surface);margin:18px 0 23px}.search-wrap{display:flex;flex:1;min-width:190px;align-items:center;gap:9px;border:1px solid var(--stroke);border-radius:9px;padding:6px 12px;background:var(--surface2)}.search-wrap input{width:100%;color:var(--text);outline:0;border:0;background:transparent;min-height:28px}.search-wrap input::placeholder{color:var(--muted)}.chips{display:flex;gap:4px;flex-wrap:wrap}.chip{font-size:12px;font-weight:770;border:1px solid var(--stroke);background:transparent;color:var(--muted);border-radius:9px;padding:8px 11px}.chip[aria-pressed=true]{background:var(--heading);color:var(--bg)}.result-count{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.note{position:relative;min-width:0;border:1px solid var(--stroke);border-radius:16px;background:var(--surface);padding:24px;box-shadow:0 10px 23px rgba(0,0,0,.07);transition:transform .2s,border-color .2s,box-shadow .2s;transform-origin:center;isolation:isolate;scroll-margin-top:100px}.note:hover,.note.is-focused{transform:translateY(-3px) scale(1.012);border-color:var(--focus);box-shadow:0 9px 38px var(--glow)}.note.is-focused{z-index:2}.note .note-head{display:flex;align-items:flex-start;gap:13px}.note-number{display:grid;place-content:center;min-width:38px;height:38px;border:1px solid var(--stroke);border-radius:9px;background:var(--surface2);font-size:13px;color:var(--orange);font-weight:950}.note-title{font-size:18px;letter-spacing:-.025em;margin:0;color:var(--heading)}.note-body{font-size:14px;line-height:1.68;margin:16px 0 0;white-space:normal}.micro-label{color:var(--orange);letter-spacing:.1em;text-transform:uppercase;font-size:10px;font-weight:900}.takeaway{border-top:1px solid var(--stroke);padding-top:13px;margin-top:16px;font-size:13px;color:var(--muted)}.takeaway strong{color:var(--orange)}.note .note-foot{display:flex;justify-content:space-between;gap:7px;align-items:center;margin-top:14px}.note .hint{font-size:11px;color:var(--muted)}.note.is-focused .hint{color:var(--heading)}
+  .tech-cards{grid-template-columns:1fr}.tech-cards .note{padding:25px 28px}.tech-cards .note-body{font-size:15px}.tech-cards .note-title{font-size:22px}.tech-cards .note-head{align-items:center}.tech-cards .takeaway{margin-top:16px}
+  .source-area{border-top:1px solid var(--stroke);margin-top:19px;padding-top:17px}.source-top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}.source-heading{display:flex;align-items:center;gap:7px;font-weight:750;font-size:12px;color:var(--muted)}.source-dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}.source-block{margin-top:14px}.source-link-wrap{display:inline-flex;position:relative;max-width:100%}.source-link{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.source-tooltip{position:absolute;left:0;bottom:calc(100% + 8px);padding:12px 13px;background:var(--surface2);border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:12px;max-width:min(300px,80vw);width:max-content;word-break:break-word;font-size:11px;line-height:1.5;color:var(--text);pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .16s,transform .16s;z-index:10}.source-link-wrap:hover .source-tooltip,.source-link-wrap:focus-within .source-tooltip{opacity:1;transform:translateY(0)}
+  .tweet-wrap{background:var(--surface2);border:1px solid var(--stroke);border-radius:15px;overflow:hidden;position:relative;min-height:125px;max-width:570px;margin-bottom:13px}.tweet-backup{padding:18px 20px;display:flex;gap:14px;align-items:flex-start;min-height:124px}.x-symbol{font-size:26px;font-weight:850;color:var(--text);line-height:1}.tweet-username{font-weight:850;color:var(--text);font-size:14px}.tweet-caption{color:var(--muted);font-size:12px;line-height:1.5;margin:4px 0 9px}.tweet-id{font-size:10px;color:var(--muted);word-break:break-all;letter-spacing:.02em}.tweet-wrap iframe{max-width:100%!important}.tweet-live{display:flex;justify-content:center;align-items:start}.tweet-status{font-size:11px;color:var(--orange);margin:0 0 5px}.tweet-wrap[data-loaded=true] .tweet-backup{display:none}.article-preview{border:1px solid var(--stroke);border-radius:13px;padding:17px 19px;background:var(--surface2);margin-bottom:12px;display:flex;gap:14px;align-items:center;max-width:570px}.article-preview .doc-icon{font-size:24px;color:var(--heading)}.article-preview strong{font-size:13px;color:var(--text);display:block;overflow-wrap:anywhere}.article-preview span{font-size:12px;color:var(--muted)}.no-source{color:var(--muted);font-size:13px;font-style:italic}
+  .decision{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,.95fr);gap:18px}.field-stack{display:grid;gap:17px}.field-stack label,.prompt-grid label{display:block;color:var(--text);font-size:14px;font-weight:750}.field-stack small{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.field-stack select,.prompt-grid textarea,.prompt-grid input{display:block;width:100%;margin-top:7px;background:var(--surface2);color:var(--text);border:1px solid var(--stroke);border-radius:10px;min-height:43px;padding:9px 12px;max-width:100%}.prompt-grid textarea{resize:vertical;min-height:78px}.decision-output{padding:24px;background:var(--surface2);border:1px solid var(--stroke);border-radius:15px;display:flex;flex-direction:column;justify-content:center}.decision-output .answer{font-size:clamp(23px,2.9vw,35px);color:var(--heading);font-weight:900;letter-spacing:-.03em;line-height:1.25}.decision-output p{font-size:14px;color:var(--text);margin:12px 0 0}.decision-output small{color:var(--muted);font-size:12px;margin-top:15px}.prompt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.prompt-grid .wide{grid-column:1/-1}.template-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:19px}.preview{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;background:var(--surface2);border:1px solid var(--stroke);border-radius:12px;padding:17px;font-size:13px;line-height:1.6;color:var(--text);margin:16px 0}.status{font-size:12px;color:var(--orange);min-height:1.5em}
+  .credits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.credits-grid .panel{padding:23px}.credits-grid .panel h3{font-size:18px}.credits-grid .panel p{font-size:13px;line-height:1.65}.footer{border-top:1px solid var(--stroke);padding:27px 0 45px;color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+  .cursor-aura{position:fixed;top:0;left:0;width:350px;height:350px;border-radius:50%;pointer-events:none;z-index:90;opacity:0;transform:translate3d(-500px,-500px,0);background:radial-gradient(circle,var(--glow) 0,transparent 66%);transition:opacity .25s;mix-blend-mode:screen}.last-click{position:fixed;width:26px;height:26px;border:1px solid var(--orange);border-radius:50%;box-shadow:0 0 14px var(--orange),inset 0 0 13px var(--glow);pointer-events:none;z-index:95;transform:translate(-50%,-50%);display:none}.last-click:before,.last-click:after{content:"";position:absolute;background:var(--orange)}.last-click:before{width:1px;height:36px;left:12px;top:-6px}.last-click:after{height:1px;width:36px;top:12px;left:-6px}
+  [data-theme=paper] body{background-image:repeating-linear-gradient(45deg,rgba(90,68,39,.02) 0 1px,transparent 1px 4px)}[data-theme=paper] .panel,[data-theme=paper] .note{background-color:var(--surface)}[data-theme=paper] .note{padding:26px 22px 29px 89px;background-image:linear-gradient(90deg,transparent 65px,rgba(226,57,128,.75) 65px,rgba(226,57,128,.75) 67px,transparent 67px),repeating-linear-gradient(to bottom,transparent 0,transparent 32px,rgba(27,94,206,.79) 32px,rgba(27,94,206,.79) 33.5px,transparent 34px);background-size:100% 100%,100% var(--rule);background-position:0 0,0 0;border-radius:4px 12px 12px 4px;box-shadow:5px 7px 0 rgba(90,62,39,.06),var(--shadow)}[data-theme=paper] .note-number{position:absolute;left:12px;top:27px;min-width:43px;height:34px;border:0;border-radius:0;background:transparent;color:#b52d66;font-size:17px;justify-content:end}[data-theme=paper] .note-title{line-height:34px}[data-theme=paper] .note-body{line-height:34px;margin-top:34px}[data-theme=paper] .note-head{min-height:34px}[data-theme=paper] .takeaway{line-height:34px;padding:0;border:0;margin-top:34px;color:#574d43}[data-theme=paper] .source-area{border:0;padding:0;margin-top:34px}[data-theme=paper] .source-top{min-height:34px}[data-theme=paper] .source-block{margin-top:15px}[data-theme=paper] .note-foot{display:none}[data-theme=paper] .tech-cards .note-title{font-size:22px}[data-theme=paper] .tweet-wrap,[data-theme=paper] .article-preview{background:#fcf9ed}[data-theme=paper] .note .note-number{color:#c52868}
+  .stream-mode .side{display:none}.stream-mode .layout{grid-template-columns:minmax(0,1fr)}.stream-mode .page{max-width:1130px}.stream-mode .note-body{font-size:clamp(17px,2.2vw,22px)}.stream-mode .note-title{font-size:clamp(22px,2.6vw,30px)}.stream-mode .tech-cards .note{padding-top:32px;padding-bottom:32px}.stream-mode .nav{display:none}.stream-mode .section-description{font-size:18px}
+  @media(max-width:1100px){.nav{display:none}.layout{grid-template-columns:168px minmax(0,1fr)}.cards{grid-template-columns:1fr}.side-card{padding:14px}.side a{padding:7px 5px}}
+  @media(max-width:740px){.header{min-height:65px;padding:9px 13px;gap:8px}.brand{font-size:13px;gap:6px}.brand-mark{min-width:37px;min-height:37px;font-size:19px}.brand small{font-size:8px}.theme-switch button{padding:7px;font-size:11px}.header-tools{gap:5px}.icon-btn{padding:8px;font-size:12px}.page{width:calc(100% - 27px)}.hero{padding:65px 4px 34px}h1{font-size:clamp(44px,9vw,64px)}.layout,.stream-mode .layout{display:block}.side{display:none}.section{margin-bottom:57px}.workflow{grid-template-columns:1fr}.workflow article:after{right:auto;left:50%;bottom:-27px;top:auto;transform:rotate(90deg)}.decision,.credits-grid{grid-template-columns:1fr}.prompt-grid{grid-template-columns:1fr}.prompt-grid .wide{grid-column:auto}.section-title-row{align-items:start}.panel{padding:21px}.tech-cards .note{padding:21px}.control-strip{padding:10px}.source-tooltip{position:fixed;bottom:auto;left:12px;right:12px;top:76px;width:auto}.hero-stats{gap:6px}.stat{min-width:unset;flex:1}.note:hover{transform:none}.note.is-focused{transform:scale(1.008)}[data-theme=paper] .note{padding-left:69px;background-image:linear-gradient(90deg,transparent 51px,rgba(226,57,128,.75) 51px,rgba(226,57,128,.75) 53px,transparent 53px),repeating-linear-gradient(to bottom,transparent 0,transparent 32px,rgba(27,94,206,.79) 32px,rgba(27,94,206,.79) 33.5px,transparent 34px)}[data-theme=paper] .note-number{left:3px;min-width:39px}}
+  @media(max-width:480px){.brand>span:last-child{display:none}.brand:after{content:"#3DCP";font-size:12px;letter-spacing:.08em}.theme-switch button{font-size:11px;padding:7px}.icon-btn{padding:8px}.header{gap:4px}}@media(max-width:350px){.brand:after{display:none}.theme-switch button{font-size:10px;padding:6px}.icon-btn{padding:7px}}
+  @media(hover:none),(pointer:coarse){.cursor-aura{display:none}.note:hover{transform:none}.source-link-wrap:hover .source-tooltip{opacity:0}}
+  @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important;transform:none!important}.cursor-aura{display:none}}
+  @media print{.header,.side,.control-strip,.cursor-aura,.last-click,.hero-actions,.template-buttons,.source-tooltip,.tweet-backup .tweet-caption,.source-link-wrap .source-tooltip{display:none!important}body{background:#fff!important;color:#171717}.layout{display:block}.page{width:100%}.hero{padding:16px 0}.section{break-inside:avoid-page}.note{break-inside:avoid;border:1px solid #bbb;box-shadow:none!important;transform:none!important}.tech-cards .note{margin:0 0 10px}.tweet-wrap{min-height:0}.tweet-live{display:none}.tweet-backup{display:block}.footer{padding-bottom:10px}}
+  
+  /* LAP v0.2 · stage-safe editorial two-pane cards. Card header and footer span the split. */
+  .tech-cards .note{padding:23px 26px}.tech-cards .note-head{padding-bottom:15px;border-bottom:1px solid var(--stroke)}
+  .note-split{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:0;min-width:0;align-items:stretch;margin-top:16px}
+  .idea-side,.source-side{min-width:0;padding:5px 22px 10px 0}.source-side{border-left:1px solid var(--stroke);padding:5px 0 10px 22px}
+  .side-label{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:var(--orange);font-weight:900;display:block;min-height:25px}
+  .tech-cards .note-body{margin-top:12px}.tech-cards .takeaway{margin-top:16px}
+  .source-side .source-area{border:0;padding:0;margin:8px 0 0}.source-side .source-top{display:none}.source-side .source-block{margin-top:0}.source-side .tweet-wrap{width:100%;max-width:100%;margin-bottom:11px}
+  .source-side .tweet-backup{min-height:125px}.source-side .source-link{font-size:12px}.source-side .article-preview{width:100%;max-width:100%}
+  .source-side .tweet-live iframe{max-width:100%!important}.tech-cards .note-foot{padding-top:14px;border-top:1px solid var(--stroke)}
+  .website-frame{margin:10px 0 14px}.website-frame[hidden]{display:none!important}.website-frame iframe{width:100%;height:340px;display:block;border:1px solid var(--stroke);border-radius:11px;background:var(--surface2)}
+  .peek-button{margin:0 0 14px;display:inline-block;border:1px solid var(--stroke);border-radius:8px;background:var(--surface2);color:var(--heading);font-size:12px;padding:7px 11px}
+  .specification-note{margin-top:17px!important}.specification-note strong{color:var(--orange)}
+  .model-matrix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-bottom:17px}
+  .model-card{background:var(--surface);border:1px solid var(--stroke);border-radius:16px;padding:21px 23px;min-width:0}
+  .model-role{color:var(--orange);font-size:10px;letter-spacing:.13em;font-weight:850}.model-card h3{margin:9px 0 12px;font-size:20px}.model-card p{font-size:13px;color:var(--text);margin:0 0 14px;line-height:1.7}
+  .model-tags{display:flex;flex-wrap:wrap;gap:6px}.model-tags span{display:inline-block;border:1px solid var(--stroke);border-radius:99px;padding:4px 9px;font-size:10px;color:var(--muted)}
+  .model-card .model-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px;margin-bottom:0;font-size:12px;font-weight:700}.model-principle strong{color:var(--orange)}
+  .follow-panel{padding:clamp(20px,3vw,32px)}.follow-header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:19px;border-bottom:1px solid var(--stroke)}
+  .follow-header h3{font-size:clamp(21px,2.8vw,30px);margin-top:8px}.follow-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:end}
+  .follow-content{display:grid;grid-template-columns:minmax(0,1fr) 285px;align-items:center;gap:25px;padding:22px 0}
+  .follow-mark{font-weight:880;color:var(--orange);letter-spacing:.14em;font-size:12px}.follow-copy p{max-width:580px;margin:14px 0 22px;font-size:17px}
+  .follow-copy .follow-address{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:18px}.follow-link{max-width:fit-content}
+  .qr-shell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#fff;border-radius:15px;padding:17px;color:#202020;box-shadow:0 11px 30px rgba(0,0,0,.16)}
+  .qr-shell img{display:block;width:100%;max-width:260px;height:auto;image-rendering:pixelated;aspect-ratio:1}.qr-shell span{font-size:10px;font-weight:900;letter-spacing:.15em}
+  .follow-progress{display:flex;gap:10px;justify-content:center;padding-top:14px;border-top:1px solid var(--stroke)}
+  .follow-dot{width:36px;height:10px;padding:0;border:1px solid var(--stroke);border-radius:20px;background:var(--surface2)}.follow-dot[aria-pressed=true]{background:var(--heading);box-shadow:0 0 14px var(--glow)}
+  .stream-mode .tech-cards .note{padding:24px 27px}.stream-mode .tech-cards .note-body{font-size:clamp(15px,1.8vw,19px)}.stream-mode .note-split{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+  [data-theme=paper] .tech-cards .note{padding-left:90px}[data-theme=paper] .tech-cards .note-head{border:0}[data-theme=paper] .idea-side,[data-theme=paper] .source-side{background:rgba(248,242,220,.12)}
+  [data-theme=paper] .tech-cards .note-body{margin-top:8px;line-height:34px}[data-theme=paper] .tech-cards .takeaway{margin-top:20px}[data-theme=paper] .source-side .source-area{margin:8px 0 0}[data-theme=paper] .tech-cards .note-foot{display:flex;border-color:var(--stroke)}
+  @media(max-width:980px){.note-split,.stream-mode .note-split{grid-template-columns:1fr}.idea-side{padding-right:0;padding-bottom:18px}.source-side{border-left:0;border-top:1px dashed var(--stroke);padding:17px 0 3px}.model-matrix{grid-template-columns:1fr}}
+  @media(max-width:740px){.follow-header{align-items:start;flex-direction:column}.follow-actions{justify-content:start}.follow-content{grid-template-columns:1fr;gap:7px}.qr-shell{width:min(300px,100%);margin:auto}.follow-copy p{font-size:15px}.tech-cards .note{padding:21px}.stream-mode .tech-cards .note{padding:21px}[data-theme=paper] .tech-cards .note{padding-left:69px}.source-side .tweet-wrap{min-height:95px}}
+  @media print{.follow-actions,.follow-progress,.peek-button,.website-frame{display:none!important}.follow-content{grid-template-columns:1fr 190px}.model-matrix{grid-template-columns:repeat(2,minmax(0,1fr))}.source-side .tweet-live{display:none!important}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to episode</a>
+  <div id="cursorAura" class="cursor-aura" aria-hidden="true"></div><div id="lastClick" class="last-click" aria-hidden="true"></div>
+  <header class="header">
+    <a class="brand" href="#top"><span class="brand-mark">3D</span><span>CHANGES PERSPECTIVES<small>THE #3DCP FIELD GUIDE</small></span></a>
+    <nav class="nav" aria-label="Episode sections"><a href="#opening">Opening</a><a href="#workflow">Workflow</a><a href="#personal">Personal rules</a><a href="#top20">Top 20</a><a href="#decision">Code or prompt?</a><a href="#prompt-lab">Prompt lab</a><a href="#model-guide">AI choices</a><a href="#follow">Watch / QR</a></nav>
+    <div class="header-tools"><div class="theme-switch" role="group" aria-label="Color theme"><button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="true">Dark</button><button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" class="theme-btn" data-theme-choice="paper" aria-pressed="false">Paper</button></div><button class="icon-btn" id="streamBtn" aria-pressed="false" title="Larger, presentation-friendly reading mode">◉ <span class="stream-label">Stage</span></button></div>
+  </header>
+  <div class="page" id="top">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="signal"></span> Season 4 · Interactive field guide · October 22, 2026</div>
+      <h1 id="page-title">Lazy AI<br><em>Programmer 101:</em><br>Don't Build What You Can Write!</h1>
+      <p class="hero-lead">An interactive companion to <strong>3DCP LAP Episodes</strong>.</br> Prompt-first development, separated model roles, and the part that matters most: verifying what AI hands back.</p>
+      <div class="hero-actions"><a class="primary-btn" href="#opening">▶ Start the episode</a><a class="secondary-btn" href="#top20">Explore all 20 tricks ↗</a><a class="secondary-btn" href="#prompt-lab">Build a prompt ◇</a></div>
+      <div class="hero-stats"><div class="stat"><strong>08</strong><span>Personal practices</span></div><div class="stat"><strong>20</strong><span>Community techniques</span></div><div class="stat"><strong>03</strong><span>Display modes</span></div><div class="stat"><strong>12</strong><span>X post sources</span></div></div>
+    </section>
+    <div class="layout">
+      <aside class="side" aria-label="Page navigation"><div class="side-card"><div class="side-title">In this episode</div><a href="#opening">01 / Opening monologue</a><a href="#workflow">02 / Three roles</a><a href="#personal">03 / 3D's eight practices</a><a href="#top20">04 / Community Top 20</a><a href="#decision">05 / Code versus prompt</a><a href="#prompt-lab">06 / Live prompt builder</a><a href="#model-guide">07 / Budget model guide</a><a href="#follow">08 / Watch & follow</a><a href="#credits">09 / Credits & caveats</a></div><div class="side-card"><div class="side-title">Watch & follow #3DCP</div><p class="sidebar-note">Find <strong>3D Changes Perspectives</strong> on YouTube, locate the <strong>LAP</strong> folder on GitHub, and follow both X accounts. A rotating, scannable QR card shows one destination at a time.</p><a href="#follow">Open links & QR cards ↗</a></div></aside>
+      <main id="main" class="content">
+        <section class="section" id="opening"><div class="section-index">01 / EPISODE OPENING</div><h2>Less typing. More thinking.</h2><p class="section-description">Let's introduce what is on the topic board!</p><div class="panel"><span class="kicker">Opening Monologue</span><blockquote id="introText">As a lazy programmer, I thought it was time I share some of my AI based lazy programmer tricks and tips to help you all get more coded, more debugged, and fix/solve those pesky vulnerabilities. However, we may not cover everything today. Expect more Lazy Programmer Episodes later to come. Today we for sure will talk about when should we code VS when should we prompt. Now, if you are not a coder/programmer but use AI to code, this will still help you out all the same. Because you should be using different models for code then debugging and from your general chat models. Separate the model, divide the work, reduce the tokens was a few episodes ago so today, let’s make better use of those tokens.</blockquote><p class="fineprint">This page expands the research PDF with interactive demos.</p></div></section>
+        <section class="section" id="workflow"><div class="section-index">02 / THE CORE IDEA</div><h2>Separate the model. Divide the work.</h2><p class="section-description">The episode's central method: don't ask one overloaded conversation to invent, build, debug, and judge itself.</p><div class="workflow"><article><div class="step">01 / THINK</div><h3>Concept & research</h3><p>Explore, compare, sketch, interview, settle scope. Hand off a clean specification rather than all the conversational noise.</p></article><article><div class="step">02 / BUILD</div><h3>Implementation</h3><p>Give a new model or session the spec, source files, constraints, and clear acceptance tests. Keep edits scoped.</p></article><article><div class="step">03 / CHECK</div><h3>Debug & security</h3><p>Bring in an independent review context, run the actual tests, inspect changes, and challenge assumptions before release.</p></article></div><div class="panel" style="margin-top:16px"><span class="kicker">From the source PDF's cover letter</span><p>The “AI Director” owns the ideas and constraints while models help implement. The goal is not a black-box code generator: it is structured communication, explicit verification, and learning from the output.</p></div></section>
+        <section class="section" id="personal"><div class="section-index">03 / FIRST-PERSON METHODS</div><h2>Eight habits from @Z0M8I3D</h2><p class="section-description">Eight personal practices! Try them with your own regards.</p><div id="personalCards" class="cards" aria-live="polite"></div></section>
+        <section class="section" id="top20"><div class="section-index">04 / COMMUNITY REFERENCE LIBRARY</div><h2>20 more ways to prompt better</h2><p class="section-description">Each entry retains the PDF's title, explanation and original credit link. X-sourced entries show an official embedded post in front of the source link when X permits loading it. Scroll to load posts; links always remain usable.</p><div class="control-strip"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Find a trick, topic, or source..." aria-label="Search the Top 20"></label><div class="chips" role="group" aria-label="Filter techniques"><button class="chip" data-filter="all" aria-pressed="true">All 20</button><button class="chip" data-filter="x" aria-pressed="false">X posts</button><button class="chip" data-filter="articles" aria-pressed="false">Articles</button></div></div><p id="resultCount" class="result-count" role="status"></p><div id="techCards" class="cards tech-cards"></div><p id="noResults" class="section-description" hidden>No matches. Try a different search or filter.</p></section>
+        <section class="section" id="decision"><div class="section-index">05 / LIVE SEGMENT</div><h2>Should I code it—or prompt it?</h2><p class="section-description">A practical decision aid inspired by the episode, not a scientific scoring system. Choose a scenario to see a defensible starting approach.</p><div class="panel decision"><div class="field-stack"><label>How well can you explain the requirement?<small>A clear brief is the main ingredient.</small><select id="clarity"><option value="clear">Clear: expected behavior, constraints, tests</option><option value="mixed">Partially clear: some unknowns</option><option value="vague">Vague: still exploring the idea</option></select></label><label>What are you changing?<small>Different activities merit different controls.</small><select id="workType"><option value="feature">A bounded feature or interface</option><option value="diagnosis">Investigating an unfamiliar failure</option><option value="critical">Security-sensitive or high-impact core logic</option><option value="routine">Small, familiar change</option></select></label><label>Do you have a way to verify success?<small>Tests, reproducible checks or review.</small><select id="verification"><option value="yes">Yes, independently</option><option value="partial">Partly</option><option value="no">Not yet</option></select></label></div><div class="decision-output" aria-live="polite"><div class="micro-label">Suggested first move</div><div class="answer" id="decisionAnswer">Prompt a scoped build</div><p id="decisionDetail"></p><small>The presenter’s 1K-word description test is an exercise in specification writing. Coding the core by hand, delegating the extension, or seeking AI review are all legitimate choices.</small></div></div></section>
+        <section class="section" id="prompt-lab"><div class="section-index">06 / TRY IT ON YOUR OWN PROJECT</div><h2>Prompt lab</h2><p class="section-description">Pick a role, fill in a short specification, and copy a prompt you can actually use. Nothing is sent to an AI service from this webpage.</p><div class="panel"><div class="template-buttons" role="group" aria-label="Prompt templates"><button class="chip template-btn" data-template="builder" aria-pressed="true">Builder</button><button class="chip template-btn" data-template="debugger" aria-pressed="false">Debugger</button><button class="chip template-btn" data-template="security" aria-pressed="false">Security review</button><button class="chip template-btn" data-template="handover" aria-pressed="false">Session handover</button></div><div class="prompt-grid"><label class="wide">Goal / bug / task<input id="promptGoal" placeholder="Example: fix the 2D preview without clearing the 3D scene" value="Build a clear, responsive one-page project viewer"></label><label>Context / materials<textarea id="promptContext" placeholder="Relevant files, source of truth, and decisions...">Single-file HTML/CSS/JS; works offline for core features.</textarea></label><label>Constraints<textarea id="promptConstraints" placeholder="What must not change?">Preserve working features. No third-party dependencies for core operation.</textarea></label><label class="wide">Acceptance criteria / evidence<textarea id="promptTests" placeholder="What observable result proves it worked?">Test keyboard and touch controls, narrow screens, and switching between modes. Report what was actually tested.</textarea></label></div><div class="micro-label" style="margin-top:22px">Generated prompt — inspect before copying</div><pre class="preview" id="promptPreview" aria-live="polite"></pre><button class="primary-btn" id="copyPrompt" type="button">⧉ Copy this prompt</button> <span class="status" id="copyStatus" role="status"></span></div></section>
+        <section class="section" id="model-guide"><div class="section-index">07 / FIND YOUR AI TEAM</div><h2>Real tools. Smaller bills. Separate jobs.</h2>
+          <p class="section-description">These are starting points, not a league table. Choose a low-cost or already-included model for routine work, a dedicated builder for implementation, and a separate reviewer for debugging or security. Models, plan limits and prices can change: check the linked official pages before buying credits.</p>
+          <div class="model-matrix">
+            <article class="model-card"><div class="model-role">01 / CONCEPT & GENERAL CHAT</div><h3>ChatGPT + Grok</h3><p>Use one to challenge the brief and another session/model to draft a clean specification. Don't feed every exploratory turn into the builder.</p><div class="model-tags"><span>Existing subscriptions</span><span>Plan-dependent</span></div><p class="model-links"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a><a href="https://grok.com/" target="_blank" rel="noopener noreferrer">Grok ↗</a></p></article>
+            <article class="model-card"><div class="model-role">02 / LOW-COST BUILD & ROUTINE FIXES</div><h3>Gemini Flash-Lite</h3><p>Try Gemini 3.5 Flash-Lite for bounded edits, test scaffolds and summaries. Move to Gemini Flash for complicated multi-file changes; the Lite tier is not automatically best at hard debugging.</p><div class="model-tags"><span>Free tier may apply</span><span>Usage-based API</span></div><p class="model-links"><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener noreferrer">Model catalog ↗</a><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Official pricing ↗</a></p></article>
+            <article class="model-card"><div class="model-role">03 / DEDICATED CODE BUILDER</div><h3>Qwen3-Coder · Ollama</h3><p>Local coding without per-token API billing. The 30B quantized model download is about 19 GB, so allow RAM/storage headroom; GPU memory and CPU speed affect responsiveness. Smaller local models may be better for modest PCs.</p><div class="model-tags"><span>Local / self-hosted</span><span>Hardware-dependent</span></div><p class="model-links"><a href="https://ollama.com/library/qwen3-coder" target="_blank" rel="noopener noreferrer">Model &amp; sizes ↗</a><a href="https://ollama.com/" target="_blank" rel="noopener noreferrer">Ollama ↗</a></p></article>
+            <article class="model-card"><div class="model-role">04 / SECOND-PASS DEBUGGER</div><h3>Claude Haiku · Grok Build</h3><p>Provide a failing test and relevant files to a DIFFERENT model or clean session. Haiku is designed for fast economical work; Grok's code-focused API is another option. Ask for root cause before authorizing changes.</p><div class="model-tags"><span>Independent context</span><span>API billed separately</span></div><p class="model-links"><a href="https://www.anthropic.com/claude-haiku-5-5" target="_blank" rel="noopener noreferrer">Claude Haiku ↗</a><a href="https://docs.x.ai/developers/models/grok-code-fast-1" target="_blank" rel="noopener noreferrer">Grok code API ↗</a></p></article>
+            <article class="model-card"><div class="model-role">05 / SECURITY & VERIFICATION</div><h3>Independent AI + CodeQL</h3><p>Ask a separate model to identify threat boundaries, concrete vulnerabilities and exploit conditions. Run actual tests and static scanning as well. CodeQL CLI is free for public repositories, subject to its terms; AI review alone cannot certify security.</p><div class="model-tags"><span>Public repo: CodeQL free</span><span>Run tests yourself</span></div><p class="model-links"><a href="https://docs.github.com/en/code-security/concepts/code-scanning/codeql/codeql-cli" target="_blank" rel="noopener noreferrer">CodeQL documentation ↗</a></p></article>
+            <article class="model-card"><div class="model-role">06 / ALREADY IN YOUR EDITOR</div><h3>GitHub Copilot Free</h3><p>If you mainly need completions and small code edits, try the editor integration before paying for large autonomous agents. The free tier has usage limits, and included models depend on the plan.</p><div class="model-tags"><span>Free entry tier</span><span>Usage limits</span></div><p class="model-links"><a href="https://docs.github.com/en/copilot/get-started/plans" target="_blank" rel="noopener noreferrer">Plans &amp; limits ↗</a></p></article>
+          </div><div class="panel model-principle"><span class="kicker">Try this workflow tonight</span><p><strong>Think:</strong> existing general chat → <strong>Build:</strong> low-cost coding model → <strong>Debug:</strong> another provider/session → <strong>Secure:</strong> independent AI review + CodeQL/tests → <strong>Handover:</strong> project PDF + runnable ZIP. A bigger model belongs on difficult questions, not every small change.</p><p class="fineprint">Provider links lead to the actual tools/pricing documentation. The recommendations are not benchmarks and do not imply the services are free or equivalent at every plan level.</p></div>
+        </section>
+        <section class="section" id="follow"><div class="section-index">08 / SHOW THE AUDIENCE WHERE TO GO</div><h2>Watch, read, and follow #3DCP.</h2><p class="section-description">One channel at a time, with an offline QR image sized for screen sharing. Use the arrows while streaming or enable slow auto-rotation; the page never launches links on its own.</p>
+          <div class="panel follow-panel"><div class="follow-header"><div><span class="kicker">SHOW DIRECTORY · 01 / 04</span><h3 id="followTitle">Watch the streams</h3></div><div class="follow-actions"><button type="button" class="chip" id="followPrev" aria-label="Previous destination">← Prev</button><button type="button" class="chip" id="followNext" aria-label="Next destination">Next →</button><button type="button" class="chip" id="followAuto" aria-pressed="false">Auto: off</button></div></div>
+            <div class="follow-content" aria-live="polite"><div class="follow-copy"><div id="followMark" class="follow-mark">▶ YOUTUBE / #3DCP</div><p id="followDescription">3D Changes Perspectives streams live here. Open the channel, or scan the code from your phone.</p><a id="followLink" class="primary-btn follow-link" href="https://www.youtube.com/@BitcoinliveDB/streams" target="_blank" rel="noopener noreferrer">Visit YouTube streams ↗</a><p id="followAddress" class="follow-address">youtube.com/@BitcoinliveDB/streams</p></div><div class="qr-shell"><img id="followQR" src="assets/qr-youtube.png" width="260" height="260" alt="QR code for 3D Changes Perspectives YouTube streams"><span>SCAN WITH YOUR PHONE</span></div></div>
+            <div class="follow-progress" role="group" aria-label="Choose a show destination"><button type="button" class="follow-dot" data-slide="0" aria-pressed="true" aria-label="YouTube"></button><button type="button" class="follow-dot" data-slide="1" aria-pressed="false" aria-label="GitHub LAP"></button><button type="button" class="follow-dot" data-slide="2" aria-pressed="false" aria-label="Official X"></button><button type="button" class="follow-dot" data-slide="3" aria-pressed="false" aria-label="Presenter X"></button></div></div>
+        </section>
+        <section class="section" id="credits"><div class="section-index">09 / TRANSPARENCY & CREDITS</div><h2>Read the original. Challenge the output.</h2><div class="credits-grid"><div class="panel"><h3>Original reference</h3><p><strong>AI Prompt Coding Tricks</strong> · compiled for @Z0M8I3D · prepared October 22, 2026. This page preserves its eight practices (with presenter-provided clarifications) and twenty techniques. Sources link to representative discussions, not necessarily the first originators of an idea.</p><p><a class="source-link" href="https://github.com/DigiMancer3D/3DChangesPerspectives/blob/main/LAP/AI_Prompt_Coding_Tricks_Z0M8I3D.pdf" target="_blank" rel="noopener">View the original PDF ↗</a></p></div><div class="panel"><h3>Embeds & verification</h3><p>The PDF's X post URLs are used as provided. Individual post contents could not be independently confirmed during this rebuild. X's official widget retrieves the real text/media if the post is accessible; if blocked, a clearly labeled source card and live link remain. The site never fabricates quotes or screenshots.</p><p>External X embeds require internet and can set third-party cookies or be blocked by browser protections. All other reading and lab controls work offline.</p></div><div class="panel"><h3>A useful caveat</h3><p>Separate-model review can catch some problems, but no model is inherently a security auditor. Verify tests yourself, review diffs, and use independent security analysis when risks warrant it. Personal productivity observations are anecdotes, not universal measurements.</p></div><div class="panel"><h3>Share the companion</h3><p>A one-file site intended for <strong>3D Changes Perspectives</strong>, <strong>#3DCP</strong>, and public GitHub Pages hosting. No login, app framework, analytics, build step, or secret API key required.</p><p><a class="source-link" href="https://x.com/Z0M8I3D" target="_blank" rel="noopener noreferrer">@Z0M8I3D on X ↗</a></p></div></div></section>
+      </main>
+    </div>
+    <footer class="footer"><span>© #3DCP · 3D Changes Perspectives · Interactive show companion</span><span>Concept & episode: @Z0M8I3D · Source credits kept with every reference</span><span>Made to read, test, and share.</span></footer>
+  </div>
+<script id="sourceData" type="application/json">{
+  "personal": [
+    {
+      "id": "p1",
+      "title": "Split AI / Concept vs Build Separation",
+      "body": "Use one AI purely for questions, fleshing out thoughts, and concept work, then switch to a different AI (or fresh session) for actual building. Do not plan to use the thinking AI for implementation. This keeps exploratory noise out of the code-generation context.",
+      "takeaway": "Separate idea exploration and implementation contexts."
+    },
+    {
+      "id": "p2",
+      "title": "Blunt Mode",
+      "body": "Explicitly instruct the AI to drop the fluff and be direct so the output is immediately understandable. The model may occasionally note that it is being blunt; that is acceptable if clarity improves.",
+      "takeaway": "Ask for direct, useful output."
+    },
+    {
+      "id": "p3",
+      "title": "AI Director Framing",
+      "body": "Hold ideas that, once coded, are stronger than ideas the AI would invent on its own. Because personal coding speed is limited, the role is to direct rather than to type every line. “Being an AI director gets you further than simply prompting every time.”",
+      "takeaway": "Supply the vision; evaluate the implementation."
+    },
+    {
+      "id": "p4",
+      "title": "Speed Multiplier Observation",
+      "body": "As a self-described slow coder, AI assistance shifted output from roughly one application every two-to-three years to nearly one application every eight-to-eleven days.",
+      "takeaway": "Personal observation, not an industry benchmark."
+    },
+    {
+      "id": "p5",
+      "title": "Persistence / Evidence Dump",
+      "body": "When an AI is initially dismissive of a concept, supply prior code, graphs, or concrete artifacts. The model frequently revises its assessment and becomes useful for further development (observed with Omni Shape / game-related work).",
+      "takeaway": "Show evidence rather than rearguing the idea."
+    },
+    {
+      "id": "p6",
+      "title": "The 1K Description Test · Write it or Prompt it",
+      "body": "If I can explain a program in around 1,000 words or more, I don't need to code it. I might write the whole program myself if the explination is less then 1k words or hand-code its main feature and ask AI to build the rest. Writing down the intent is part of learning to code, and it preserves the same kind of brief programmers and clients may refer back to. My rough analogy of 1,000 words/trigrams to 1,000 lines of code is about the complexity of build not the math 1:1 lines:words/trigrams.",
+      "takeaway": "Write the brief to choose what you want to code and what AI extends, reviews or does the code for you. Word/Trigram counts predict code length; only helps you feel the complexity."
+    },
+    {
+      "id": "p7",
+      "title": "Pen-and-Paper Sketch → AI Inference",
+      "body": "For hard, complex, or custom interfaces and system designs, sketch the idea on paper (or create a rough JS/HTML mock if feasible). Feed the sketch or diagram to the AI and ask it to infer the interface or architecture. This is frequently faster than fighting a WYSIWYG editor.",
+      "takeaway": "A sketch can be the most useful specification."
+    },
+    {
+      "id": "p8",
+      "title": "Ask Where, What, and Why - Guided Code Editing",
+      "body": "After getting code, when I want a small change, I ask AI to identify the exact file, what text to search for, what to replace it with, and why that change works. I make the edit myself so I can learn the code instead of requesting a complete rewrite. If the result is wrong, I provide a screenshot or error log and explain what I expected versus what actually happened. Then I ask AI to investigate before changing anything else. A formal incident report can help, but targeted questions supported by evidence are often enough.",
+      "takeaway": "Find it, change it, understand it, test it, and show evidence if it fails."
+    }
+  ],
+  "techniques": [
+    {
+      "id": "t1",
+      "title": "Split AI roles",
+      "body": "One model or session handles concept, research, PRD, and constraints; a separate model or fresh session handles implementation. So we ask for a conversation PDF that we can use to handover instead of copy/paste. This is also useful for split machine setups. Maybe I build an idea with a local AI or general AI then when I am where I work/code, pull out the PDF doc and just pass it over",
+      "source": "https://x.com/Z0M8I3D/status/2113264288068698325",
+      "takeaway": "Try creating a one-page spec in a concept chat, then pass only that spec to your builder."
+    },
+    {
+      "id": "t2",
+      "title": "Force clarifying questions first",
+      "body": "Instruct the model: “Before answering, ask me clarifying questions one at a time until you’re 95% confident you understand exactly what I want. Don’t start until then.” This is really great for complex ideas but also simple ones just to verify it knows what's up before hand. It's always easier to prevent a bad result then try to correct a bad result.",
+      "source": "https://x.com/alex_prompter/status/2088691656291914183",
+      "takeaway": "Use for genuinely ambiguous work; don’t turn simple requests into a long interview."
+    },
+    {
+      "id": "t3",
+      "title": "Plan-first / Plan Mode",
+      "body": "Require a numbered plan of files and steps and wait for explicit approval before any code is written. Available as Plan Mode in Claude Code and similar toggles in Cursor/Windsurf.",
+      "source": "https://aiwiki.ai/wiki/vibe_coding_tips_and_tricks",
+      "takeaway": "Ask for expected files, interfaces, tests, and changes before implementation."
+    },
+    {
+      "id": "t4",
+      "title": "Socratic prompting",
+      "body": "Ask the AI questions instead of giving pure instructions. Surfaces gaps and has been reported to raise output quality substantially. Honestly, sometimes we think we know but the AI has access to data we may have nver known about, so asking questions can sometimes help you find the real solutions faster.",
+      "source": "https://x.com/codewithimanshu/status/2043869882081783949",
+      "takeaway": "Ask what assumption would break the design and how to test it."
+    },
+    {
+      "id": "t5",
+      "title": "Context engineering",
+      "body": "Supply relevant code snippets, schemas, design documents, error logs, and examples rather than relying solely on clever wording. Sometimes what we see as descriptive wording, AI sees useless human speech. So if you can provide it, do so instead of saying it. Carrying over a time-ol' method: show it, don't speak it.",
+      "source": "https://x.com/addyosmani/status/1945720000238776584",
+      "takeaway": "Provide the smallest complete context, not an unfiltered transcript."
+    },
+    {
+      "id": "t6",
+      "title": "Handover / session notes",
+      "body": "At the end of a session write a short log of what worked, dead ends, decisions, and next steps. Start the next session by feeding that note (or linking to it). This is another way of having, non-memory use AIs continue on a work load or project.",
+      "source": "https://x.com/manish9167/status/2111664380756513189",
+      "takeaway": "Carry forward an explicit PDF project handover and a ZIP of the runnable package, with test results and next steps."
+    },
+    {
+      "id": "t7",
+      "title": "Few-shot with tie-breakers",
+      "body": "Provide two or three concrete input → desired output examples, especially for formatting, transformation, or judgment tasks.",
+      "source": "https://x.com/MansiCodez/status/2111842743827771715",
+      "takeaway": "Include one tricky edge case and your preferred tie-break decision."
+    },
+    {
+      "id": "t8",
+      "title": "Structured prompt skeleton",
+      "body": "Use Role + Context + Goal + Constraints + Examples + Output Format as a mini-specification.",
+      "source": "https://x.com/AIGuideHQ/status/2089755752751657272",
+      "takeaway": "Keep a reusable request template instead of re-explaining every time."
+    },
+    {
+      "id": "t9",
+      "title": "Acceptance criteria / “done when”",
+      "body": "Always state how success will be verified (tests pass, build succeeds, specific behavior, screenshot match, etc.).",
+      "source": "https://quantaintelligence.ai/blog/prompting-patterns-that-make-coding-agents-reliable",
+      "takeaway": "Turn “works well” into an observable, testable result."
+    },
+    {
+      "id": "t10",
+      "title": "One change per prompt",
+      "body": "Keep each prompt scoped to a single focused change. Verify, then continue. Improves both reliability and learning.",
+      "source": "https://aiuxplayground.com/guides/vibe-coding-prompting-rules",
+      "takeaway": "Keep a stable checkpoint; verify the change before stacking more."
+    },
+    {
+      "id": "t11",
+      "title": "Explain the why",
+      "body": "State why a constraint or pattern exists so the model can generalize to cases that were not explicitly listed.",
+      "source": "https://quantaintelligence.ai/blog/prompting-patterns-that-make-coding-agents-reliable",
+      "takeaway": "Give both the rule and the situation the rule protects against."
+    },
+    {
+      "id": "t12",
+      "title": "Self-critique step",
+      "body": "After generation, ask the model to identify weaknesses, edge cases, or security issues and revise its own output.",
+      "source": "https://x.com/samcoderx/status/2113064089798967316",
+      "takeaway": "Use self-critique as a first pass; independently verify critical claims."
+    },
+    {
+      "id": "t13",
+      "title": "Output schema / strict format",
+      "body": "Demand JSON, XML-style tags, or an exact structure when the output will be consumed further or studied.",
+      "source": "https://techietory.com/prompt-engineering-techniques-2026/",
+      "takeaway": "Validate generated structured output against the schema."
+    },
+    {
+      "id": "t14",
+      "title": "Reference existing patterns",
+      "body": "Point to real files or components (“match the pattern in file X”) rather than describing style only in words.",
+      "source": "https://x.com/ericzakariasson/status/1953893037744304335",
+      "takeaway": "Use a working sample from the current project as the template."
+    },
+    {
+      "id": "t15",
+      "title": "Interview / discovery prompt",
+      "body": "Before coding, ask the model to act as a product strategist, pose high-value questions, then produce a one-page spec for approval.",
+      "source": "https://www.promhance.com/blog/vibe-coding-prompts-2026",
+      "takeaway": "Helpful for broad new products; skip the interview for small fixes."
+    },
+    {
+      "id": "t16",
+      "title": "Depth meta-prompt / expert rescope",
+      "body": "Ask the model to first describe what a top professional would do differently, what raw materials they would use, and how the result would be verified, then rewrite the original prompt.",
+      "source": "https://x.com/SparkyMark96/status/2110759060366598321",
+      "takeaway": "Compare the revised plan against your original goal before using it."
+    },
+    {
+      "id": "t17",
+      "title": "Separate investigate from change",
+      "body": "Explicitly distinguish “investigate only / do not edit yet” from “implement this change” to prevent premature edits.",
+      "source": "https://quantaintelligence.ai/blog/prompting-patterns-that-make-coding-agents-reliable",
+      "takeaway": "Debug by identifying the cause before applying a fix."
+    },
+    {
+      "id": "t18",
+      "title": "Learning loop",
+      "body": "After code is produced, request a plain-language explanation of key parts, generated comments/docs, or a short quiz so the output becomes study material.",
+      "source": null,
+      "takeaway": "This is a synthesized practice in the PDF; not assigned to a specific X author."
+    },
+    {
+      "id": "t19",
+      "title": "Verification and tests first",
+      "body": "Request or supply tests, then have the model implement until the tests pass; or require it to report test/lint/build results.",
+      "source": "https://x.com/ericzakariasson/status/1973777483595235394",
+      "takeaway": "Verify real command output; never treat “tests pass” as proof without results."
+    },
+    {
+      "id": "t20",
+      "title": "Modular / MECE prompts",
+      "body": "Structure longer prompts into clean, non-overlapping sections (Background / Behaviour / Output or Role / Context / Task / Constraints) so they remain maintainable.",
+      "source": "https://x.com/wulfie_bain_/status/2098060386813566990",
+      "takeaway": "Organize requirements so that one rule does not quietly contradict another."
+    }
+  ]
+}</script>
+<script>
+(function(){'use strict';
+  const $=(s,p=document)=>p.querySelector(s), $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
+  const data=JSON.parse($('#sourceData').textContent), root=document.documentElement;
+  const trustedX=/^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/([0-9]+)$/;
+  let filter='all', stage=false, embedObserver=null, scriptPromise=null;
+  const getPref=(k,def)=>{try{return localStorage.getItem(k)||def}catch{return def}};
+  const setPref=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+  const el=(tag,cls,text)=>{const a=document.createElement(tag);if(cls)a.className=cls;if(text!==undefined)a.textContent=text;return a};
+  function renderCard(item,number,kind){
+    const art=el('article','note');art.id=item.id;art.tabIndex=0;art.setAttribute('role','group');art.setAttribute('aria-label',`${number}. ${item.title}. Click to highlight.`);
+    const head=el('div','note-head'),num=el('span','note-number',String(number).padStart(2,'0')),title=el('h3','note-title',item.title);
+    head.append(num,title);art.append(head);
+    const ideas=el('div',kind==='tech'?'idea-side':'personal-side');
+    if(kind==='tech')ideas.append(el('div','side-label','A / THE IDEA'));
+    ideas.append(el('p','note-body',item.body));
+    if(item.takeaway){const note=el('div','takeaway'),strong=el('strong','',kind==='personal'?'FIELD NOTE · ':'TRY THIS · ');note.append(strong,document.createTextNode(item.takeaway));ideas.append(note)}
+    if(kind==='tech'){
+      const middle=el('div','note-split');middle.append(ideas);
+      const sourceSide=el('div','source-side');sourceSide.append(el('div','side-label','B / SOURCE & CREDIT'),buildSource(item));middle.append(sourceSide);art.append(middle);
+    }else{art.append(ideas)}
+    const foot=el('div','note-foot'),label=el('span','hint','---'),index=el('span','micro-label',kind==='personal'?'PERSONAL PRACTICE':'TECHNIQUE');foot.append(label,index);art.append(foot);
+    const toggle=()=>{const selected=!art.classList.contains('is-focused');$$('.note.is-focused').forEach(x=>x.classList.remove('is-focused'));if(selected)art.classList.add('is-focused')};
+    art.addEventListener('click',e=>{if(e.target.closest('a,button,input,select,textarea,iframe'))return;toggle()});
+    art.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target===art){e.preventDefault();toggle()}});
+    return art;
+  }
+  function buildSource(item){const area=el('div','source-area'),top=el('div','source-top'),heading=el('span','source-heading');heading.append(el('span','source-dot'),document.createTextNode('SOURCE & ATTRIBUTION'));top.append(heading);area.append(top);
+    if(!item.source){area.append(el('p','no-source','Synthesized practice in the source PDF · no named external author.'));return area}
+    const match=item.source.match(trustedX),block=el('div','source-block');
+    if(match){const box=el('div','tweet-wrap');box.dataset.postId=match[2];box.dataset.handle=match[1];const backup=el('div','tweet-backup');backup.append(el('div','x-symbol','𝕏'));const detail=el('div');detail.append(el('div','tweet-username','@'+match[1]));detail.append(el('p','tweet-caption','Official X embed loads here when this post is public and X permits embedding.'));detail.append(el('div','tweet-id','Post ID · '+match[2]));detail.append(el('div','tweet-status','Ready to load on scroll'));backup.append(detail);box.append(backup,el('div','tweet-live'));block.append(box)}
+    else{let hostname='Linked article';try{hostname=new URL(item.source).hostname}catch{}const preview=el('div','article-preview');preview.append(el('span','doc-icon','▤'));const info=el('div');info.append(el('strong','',hostname),el('span','', 'Reference article from the source PDF'));preview.append(info);block.append(preview);
+      const peek=el('button','peek-button','◉ Try embedded website preview');peek.type='button';peek.setAttribute('aria-expanded','false');
+      const previewHolder=el('div','website-frame');previewHolder.hidden=true;
+      previewHolder.append(el('p','fineprint','Embedded previews depend on the source website allowing iframes. If blank or blocked, open the source link instead.'));
+      peek.addEventListener('click',()=>{const opening=previewHolder.hidden;previewHolder.hidden=!opening;peek.setAttribute('aria-expanded',String(opening));peek.textContent=opening?'✕ Hide website preview':'◉ Try embedded website preview';
+        if(opening&&!previewHolder.querySelector('iframe')){const frame=document.createElement('iframe');frame.src=item.source;frame.title='External reference preview: '+hostname;frame.loading='lazy';frame.referrerPolicy='no-referrer';frame.sandbox='allow-scripts allow-forms';previewHolder.append(frame)}});
+      block.append(peek,previewHolder)}
+    const wrap=el('span','source-link-wrap'),link=el('a','source-link',match?'Read post & comments on X ↗':'Open the credited source ↗');link.href=item.source;link.target='_blank';link.rel='noopener noreferrer';const tip=el('span','source-tooltip');tip.textContent=(match?'Original X post · '+'@'+match[1]+' · ':'External reference · ')+item.source;wrap.append(link,tip);block.append(wrap);area.append(block);return area;
+  }
+  function render(){const personal=$('#personalCards'),tech=$('#techCards');data.personal.forEach((o,i)=>personal.append(renderCard(o,i+1,'personal')));data.techniques.forEach((o,i)=>tech.append(renderCard(o,i+1,'tech')));filterCards(); setupObserver()}
+  function filterCards(){const q=$('#searchInput').value.toLocaleLowerCase().trim();let show=0;data.techniques.forEach((item,i)=>{const x=!!(item.source||'').match(trustedX), allowed=filter==='all'||(filter==='x'&&x)||(filter==='articles'&&!x), text=[item.title,item.body,item.takeaway,item.source].join(' ').toLocaleLowerCase();const visible=allowed&&text.includes(q);const card=$('#t'+(i+1));card.hidden=!visible;if(visible)show++});$('#resultCount').textContent=`Showing ${show} of 20 techniques`;$('#noResults').hidden=show!==0;$$('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));if(embedObserver)$$('.tweet-wrap').forEach(x=>{if(!x.closest('.note[hidden]'))embedObserver.observe(x)})}
+  function setTheme(t){if(!['dark','light','paper'].includes(t))t='dark';root.dataset.theme=t;setPref('3dcp-theme',t);$$('.theme-btn').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===t)));$$('.tweet-wrap[data-loaded=true]').forEach(box=>{box.dataset.loaded='false';box.dataset.processing='false';$('.tweet-live',box).replaceChildren();if(embedObserver)embedObserver.observe(box)});}
+  function loadXScript(){if(scriptPromise)return scriptPromise;scriptPromise=new Promise((resolve,reject)=>{if(window.twttr?.widgets?.createTweet){resolve(window.twttr);return}const s=document.createElement('script');s.src='https://platform.x.com/widgets.js';s.async=true;s.referrerPolicy='strict-origin-when-cross-origin';let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('Timed out'))}},9000);const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);if(err)reject(err);else if(window.twttr?.widgets?.createTweet)resolve(window.twttr);else if(window.twttr?.ready)window.twttr.ready(t=>resolve(t));else reject(new Error('Widget unavailable'))};s.onload=()=>finish();s.onerror=()=>finish(new Error('External embed blocked'));document.head.append(s)});return scriptPromise;}
+  async function embedPost(box){if(box.dataset.processing==='true'||box.dataset.loaded==='true'||box.closest('.note[hidden]'))return;box.dataset.processing='true';const status=$('.tweet-status',box);status.textContent='Requesting original X post…';try{const tw=await loadXScript();if(box.closest('.note[hidden]')){box.dataset.processing='false';return}if(!tw?.widgets?.createTweet)throw new Error('X widget unavailable');const live=$('.tweet-live',box);live.replaceChildren();const result=await tw.widgets.createTweet(box.dataset.postId,live,{theme:root.dataset.theme==='dark'?'dark':'light',dnt:true,align:'center',conversation:'all'});if(!result)throw new Error('Post unavailable or restricted');box.dataset.loaded='true';status.textContent='Embedded'}catch(e){status.textContent='Embed unavailable · use the original link below';box.dataset.loaded='false'}finally{box.dataset.processing='false'}}
+  function setupObserver(){if('IntersectionObserver' in window){embedObserver=new IntersectionObserver(rows=>{rows.forEach(row=>{if(row.isIntersecting){embedObserver.unobserve(row.target);embedPost(row.target)}})},{rootMargin:'380px 0px'});$$('.tweet-wrap').forEach(x=>embedObserver.observe(x))}else{$$('.tweet-wrap').forEach(x=>embedPost(x))}}
+  function updateDecision(){const clarity=$('#clarity').value,type=$('#workType').value,verify=$('#verification').value;let heading,detail;
+    if(type==='critical'){heading='Specify, code & audit';detail='Use AI to reason and prototype, but require explicit invariants, independent review, tests, and appropriate specialist security checks before trusting core behavior.'}
+    else if(clarity==='vague'){heading='Prompt the concept first';detail='Research and interview the idea in a separate session. Write a small spec, agree on acceptance criteria, and only then hand it to a builder.'}
+    else if(type==='diagnosis'){heading='Investigate before editing';detail='Provide the failing case and logs. Ask for hypotheses and reproducible tests before approving any code changes; use a fresh debugging context.'}
+    else if(verify==='no'){heading='Write the tests first';detail='Specify examples and pass/fail conditions so you have an independent way to judge the generated change.'}
+    else if(clarity==='mixed'){heading='Draft a plan, then prompt';detail='Turn the unknowns into questions, decide the boundaries, and ask for a small, verifiable implementation.'}
+    else if(type==='routine'){heading='Choose the faster verifiable path';detail='A tiny manual edit can be faster than an elaborate prompt. Prompting is reasonable if review and tests cost less than typing it yourself.'}
+    else{heading='Write the core—or delegate it';detail='Your short, clear description is a useful permanent specification. Code the main feature yourself and ask AI to extend or review it, or give a separate builder the bounded task. Either way, independently verify the acceptance checks.'}
+    if(verify==='partial'&&type!=='critical')detail+=' Expand the tests before calling it done.';
+    $('#decisionAnswer').textContent=heading;$('#decisionDetail').textContent=detail;
+  }
+  const templates={builder:{role:'Implementation AI · build only',instructions:'Plan the specific files and changes briefly, then implement the smallest working version. Do not remove working behavior.'},debugger:{role:'Independent debugging AI · investigate first',instructions:'Identify likely causes and a reproducible failing test. Do not modify files until the cause is evidenced and a narrow fix is approved.'},security:{role:'Independent code / security reviewer',instructions:'Model likely threats, inspect trust boundaries, identify concrete issues with file and line references, and propose tests. Do not claim the code is secure solely because the model reviewed it.'},handover:{role:'Session historian / handover writer',instructions:'Produce TWO actual deliverables, not merely a summary: (1) a PDF handover documenting the project goal, architecture/files, decisions, commands, dependencies, tests that genuinely passed/failed, known issues and exact next steps; and (2) a ZIP containing the current complete, runnable project package, relevant sources, tests, README and the PDF. Confirm both files exist and provide direct download links. Do not invent test outcomes or claim files exist when they have not been created. Also provide a brief in-chat continuation note that distinguishes verified facts from guesses.'}};
+  let template='builder';function updatePrompt(){const val=id=>$(id).value.trim()||'[Not supplied]';const t=templates[template];$('#promptPreview').textContent=`ROLE\n${t.role}\n\nGOAL\n${val('#promptGoal')}\n\nCONTEXT / EVIDENCE\n${val('#promptContext')}\n\nCONSTRAINTS\n${val('#promptConstraints')}\n\nACCEPTANCE CRITERIA\n${val('#promptTests')}\n\nINSTRUCTIONS\n${t.instructions}\n\nREPORT BACK\nState the files changed, what was actually tested, observed results, unresolved risks, and suggested next step. Do not invent test outcomes.`}
+  async function copyPrompt(){const value=$('#promptPreview').textContent, s=$('#copyStatus');try{if(navigator.clipboard?.writeText&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const ta=document.createElement('textarea');ta.value=value;ta.style.cssText='position:fixed;opacity:0;left:-9999px';document.body.append(ta);ta.select();if(!document.execCommand('copy'))throw Error('Clipboard unavailable');ta.remove()}s.textContent='Copied — paste it into your chosen AI.'}catch{s.textContent='Clipboard blocked. Select and copy the preview text manually.'}}
+  $$('.theme-btn').forEach(btn=>btn.addEventListener('click',()=>setTheme(btn.dataset.themeChoice)));
+  $('#streamBtn').addEventListener('click',()=>{stage=!stage;document.body.classList.toggle('stream-mode',stage);$('#streamBtn').setAttribute('aria-pressed',String(stage));$('.stream-label').textContent=stage?'Normal':'Stage';setPref('3dcp-stage',stage?'yes':'no')});
+  $('#searchInput').addEventListener('input',filterCards);$$('[data-filter]').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;filterCards()}));['#clarity','#workType','#verification'].forEach(id=>$(id).addEventListener('change',updateDecision));
+  $$('.template-btn').forEach(b=>b.addEventListener('click',()=>{template=b.dataset.template;$$('.template-btn').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));updatePrompt()}));['#promptGoal','#promptContext','#promptConstraints','#promptTests'].forEach(id=>$(id).addEventListener('input',updatePrompt));$('#copyPrompt').addEventListener('click',copyPrompt);
+  const pointerAura=$('#cursorAura'),lastClick=$('#lastClick');if(matchMedia('(hover:hover) and (pointer:fine)').matches){document.addEventListener('pointermove',e=>{pointerAura.style.opacity='.9';pointerAura.style.transform=`translate3d(${e.clientX-175}px,${e.clientY-175}px,0)`},{passive:true});document.addEventListener('pointerleave',()=>pointerAura.style.opacity='0')}
+  document.addEventListener('pointerdown',e=>{if(e.isPrimary===false)return;lastClick.style.display='block';lastClick.style.left=e.clientX+'px';lastClick.style.top=e.clientY+'px'},{passive:true});
+  const followSlides=[
+    {title:'Watch the streams',mark:'▶ YOUTUBE / #3DCP',description:'Watch 3D Changes Perspectives broadcasts and catch earlier streams on the official channel.',url:'https://www.youtube.com/@BitcoinliveDB/streams',label:'Visit YouTube streams ↗',short:'youtube.com/@BitcoinliveDB/streams',qr:'assets/qr-youtube.png',alt:'QR code opening the official 3D Changes Perspectives YouTube streams'},
+    {title:'Open the LAP field guide',mark:'⌘ GITHUB / LAP',description:'The show repository will carry this episode in its LAP (Lazy AI Programmer) folder. Browse the repository and open LAP to read or fork the HTML guide.',url:'https://github.com/DigiMancer3D/3DChangesPerspectives',label:'Browse the 3DCP repo ↗',short:'github.com/DigiMancer3D/3DChangesPerspectives → LAP',qr:'assets/qr-github.png',alt:'QR code opening the 3D Changes Perspectives GitHub repository'},
+    {title:'Follow the show on X',mark:'𝕏 THE SHOW',description:'Find broadcasts, show-related updates and discussion through the official BitcoinLiveDB X account.',url:'https://x.com/bitcoinlivedb',label:'Follow @bitcoinlivedb ↗',short:'x.com/bitcoinlivedb',qr:'assets/qr-show-x.png',alt:'QR code opening the official BitcoinLiveDB X profile'},
+    {title:'Follow the presenter on X',mark:'𝕏 THE PRESENTER',description:'Follow @Z0M8I3D for the presenter’s research, tools and personal coding experiments.',url:'https://x.com/Z0M8I3D',label:'Follow @Z0M8I3D ↗',short:'x.com/Z0M8I3D',qr:'assets/qr-presenter-x.png',alt:'QR code opening the Z0M8I3D X profile'}
+  ];
+  let followIndex=0,followTimer=null;
+  function showFollow(index){followIndex=(index+followSlides.length)%followSlides.length;const f=followSlides[followIndex];$('#followTitle').textContent=f.title;$('.follow-header .kicker').textContent=`SHOW DIRECTORY · ${String(followIndex+1).padStart(2,'0')} / 04`;$('#followMark').textContent=f.mark;$('#followDescription').textContent=f.description;const link=$('#followLink');link.href=f.url;link.textContent=f.label;$('#followAddress').textContent=f.short;const qr=$('#followQR');qr.src=f.qr;qr.alt=f.alt;$$('.follow-dot').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===followIndex)))}
+  function setFollowAuto(on){if(followTimer!==null){clearInterval(followTimer);followTimer=null}if(on&& !matchMedia('(prefers-reduced-motion: reduce)').matches)followTimer=setInterval(()=>showFollow(followIndex+1),14000);$('#followAuto').setAttribute('aria-pressed',String(followTimer!==null));$('#followAuto').textContent=followTimer===null?'Auto: off':'Auto: on'}
+  $('#followPrev').addEventListener('click',()=>showFollow(followIndex-1));$('#followNext').addEventListener('click',()=>showFollow(followIndex+1));$$('.follow-dot').forEach(btn=>btn.addEventListener('click',()=>showFollow(Number(btn.dataset.slide))));$('#followAuto').addEventListener('click',()=>setFollowAuto(followTimer===null));
+  showFollow(0);
+  render();updatePrompt();updateDecision();setTheme(getPref('3dcp-theme','dark'));if(getPref('3dcp-stage','no')==='yes')$('#streamBtn').click();
+})();
+</script>
+</body>
+</html>
