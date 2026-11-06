@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Rant and Ramble: Slopsearch, AI papers to proove AI code is bad · Field Guide</title><style>:root{color-scheme:dark;--bg:#080e0e;--surface:#10201d;--raised:#152622;--line:#2d4740;--text:#e4f4e8;--muted:#a0bbb0;--green:#8dfaaf;--mint:#55d995;--sky:#a5deff;--gold:#facd82;--pink:#ffc3e2;--red:#ffacaa;--purple:#d8c0ff;--outline:rgba(130,240,170,.27)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font:15px/1.48 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text)}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:var(--sky)}a:hover{color:#fff}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #c5fbab;outline-offset:2px}p,h1,h2,h3{margin:0}button{border:1px solid var(--line);border-radius:9px;background:#1a3029;color:var(--text);padding:8px 11px}button:hover{border-color:#8dfaaf;background:#264638}button.primary{background:#316e4a;border-color:#67da8f;color:#fff;font-weight:700}.hidden{display:none!important}.dim{color:var(--muted)}.caption{font-size:12px;color:var(--muted)}
+.fgf-stage{position:relative;width:100%;aspect-ratio:16/9;min-height:390px;overflow:hidden;background:radial-gradient(circle at 68% -12%,#143b2d,#081211 59%,#070d0d);border:1px solid #416c51;border-radius:15px;container-type:inline-size;box-shadow:0 18px 56px #0009;isolation:isolate;color:var(--text)}
+.fgf-stage::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.32;background:linear-gradient(90deg,transparent 97%,#5ca78924 98%) 0 0/54px 54px,linear-gradient(transparent 97%,#5ca78916 98%) 0 0/54px 54px}
+.stage-top,.stage-bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:1.05cqw 2cqw;z-index:2;background:#0a1d18ec;border-bottom:1px solid #335443;font-size:1.2cqw;letter-spacing:.07em}.stage-top{top:0;min-height:6.7%}.stage-bottom{bottom:0;border-top:1px solid #335443;border-bottom:0;min-height:6.5%;font-size:1.05cqw;color:#b0cbbe}.stage-top strong{color:#bcfac8}.stage-bottom .watermark{color:#c7ffd0;font-weight:700}
+.stage-body{position:absolute;z-index:1;top:8%;bottom:8.5%;left:2.3%;right:2.3%;display:grid;grid-template-columns:var(--split,42%) minmax(0,1fr);gap:1.65cqw;min-height:0}.stage-information,.stage-proof{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;scrollbar-color:#4b7c65 transparent;border:1px solid #3e6353;border-radius:1.2cqw;background:#10211edb;padding:2.15cqw}.stage-information{border-left:3px solid var(--mint)}.stage-proof{padding:0;background:#101f1d}
+.stage-tag{font-size:1.15cqw;color:var(--mint);font-weight:800;letter-spacing:.16em;text-transform:uppercase}.stage-title{font-weight:850;font-size:3.1cqw;line-height:1.11;letter-spacing:-.025em;margin:1.3cqw 0 1cqw;overflow-wrap:anywhere}.stage-lede{color:#c7ded2;font-size:1.5cqw;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.stage-body-text{margin-top:1.2cqw;white-space:pre-wrap;color:#b4cfc0;font-size:1.2cqw;line-height:1.5;overflow-wrap:anywhere}.stage-separator{margin:1.1cqw 0;flex:0 0 auto;height:1px;background:#47795f}.proof-heading{background:#17362c;border-bottom:1px solid #40755a;padding:1.15cqw 1.3cqw;display:flex;align-items:center;justify-content:space-between;gap:1cqw}.proof-heading strong{color:#c1fbd1;overflow-wrap:anywhere;font-size:1.35cqw}.proof-head-tag{font-size:1.05cqw;color:var(--gold);letter-spacing:.08em}.proof-viewport{position:relative;min-height:90px;flex:1;background:linear-gradient(135deg,#152921,#10151a);overflow:hidden}.proof-frame{width:100%;height:100%;border:0;background:#f5f5f5}.frame-help{position:absolute;bottom:0;left:0;right:0;background:#06120feb;padding:.55cqw 1cqw;font-size:1.03cqw;color:#e1efd9;pointer-events:none}.proof-placeholder{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2cqw;color:#b6d6c6;text-align:center;gap:.8cqw}.proof-placeholder .glyph{font-size:4.3cqw;color:#8dfaaf;line-height:1}.proof-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.6cqw;padding:1cqw;border-top:1px solid #335343;background:#12241d}.proof-actions a,.proof-actions button{font-size:1.15cqw;font-weight:700;background:#234133;color:#e0ffe7;border:1px solid #447856;border-radius:.6cqw;padding:.7cqw 1cqw;text-decoration:none}.proof-actions a:hover{background:#316a4b}.proof-actions a.off{opacity:.55;pointer-events:none}.proof-status{padding:.7cqw 1cqw;border-top:1px solid #365446;color:#d7d1a6;background:#111d19;font-size:1.03cqw}
+.stage-info-focus{grid-template-columns:var(--split,42%) minmax(0,1fr)}.stage-info-focus .stage-title{font-size:2.6cqw}.stage-reader{grid-template-columns:1fr}.stage-reader .stage-proof{display:none}.stage-reader .stage-information{padding:4cqw 8cqw}.stage-reader .stage-title{font-size:4.6cqw}.stage-reader .stage-lede{font-size:2cqw}.stage-cards{grid-template-columns:var(--split,42%) minmax(0,1fr)}.stage-cards .stage-information{background:#143127}.stage-cards .stage-proof{border:1px dashed #6bcf8d}.stage-compare{grid-template-columns:var(--split,42%) minmax(0,1fr)}.stage-compare .stage-information{border-left-color:var(--gold)}.stage-vertical{grid-template-columns:1fr;grid-template-rows:43% 1fr}.stage-vertical .stage-information{padding:1.4cqw}.stage-vertical .stage-title{font-size:2.6cqw;margin:.5cqw 0}.stage-vertical .stage-lede{font-size:1.28cqw}.stage-credits{grid-template-columns:var(--split,42%) minmax(0,1fr)}.stage-credits .stage-title{font-size:3.8cqw}.stage-credits .stage-body-text{font-size:1.4cqw}.stage-countdown{grid-template-columns:1fr}.stage-countdown .stage-information{align-items:center;justify-content:center;text-align:center}.stage-countdown .stage-title{font-size:7cqw}.stage-countdown .stage-proof{display:none}.stage-quote{grid-template-columns:1fr}.stage-quote .stage-proof{display:none}.stage-quote .stage-information{align-items:center;justify-content:center;border-left:0;border-top:3px solid var(--gold);text-align:center;padding:4cqw 10cqw}.stage-quote .stage-title{font-size:4.2cqw}
+.stage-broadcast .stage-body{right:2%;left:31%;top:11%;bottom:44%;grid-template-columns:var(--split,42%) minmax(0,1fr);gap:1cqw}.stage-broadcast .stage-information,.stage-broadcast .stage-proof{padding:1cqw}.stage-broadcast .stage-proof{padding:0}.stage-broadcast .stage-information .stage-title{font-size:2.5cqw;margin:.5cqw 0}.stage-broadcast .stage-lede{font-size:1.2cqw}.stage-broadcast .stage-body-text{font-size:1cqw}.stage-broadcast .proof-viewport{display:flex;min-height:0}.stage-broadcast .proof-heading,.stage-broadcast .proof-actions,.stage-broadcast .proof-status{padding:.8cqw}.stage-broadcast .proof-actions a,.stage-broadcast .proof-actions button{padding:.5cqw .65cqw}.stage-broadcast .stage-info-focus,.stage-broadcast .stage-reader,.stage-broadcast .stage-countdown,.stage-broadcast .stage-quote,.stage-broadcast .stage-vertical{grid-template-columns:1fr}.stage-broadcast .stage-reader .stage-information{padding:2cqw}.stage-broadcast .stage-bottom{bottom:0}.stage-broadcast .stage-top{z-index:4}
+.stage-mask{position:absolute;z-index:6;background:repeating-linear-gradient(45deg,#ce8a2d33,#ce8a2d33 9px,#cc78301f 9px,#cc78301f 18px);border:1px dashed #fac476a3;color:#ffe2ac;display:none;align-items:center;justify-content:center;text-align:center;font-size:1.05cqw;letter-spacing:.09em;pointer-events:none}.show-masks .stage-mask{display:flex}.mask-signal{left:0;top:8%;width:30%;height:45%}.mask-partners{left:0;bottom:6%;width:33%;height:37%}.mask-chair{left:30%;bottom:5%;width:37%;height:34%}.mask-stickers{right:0;bottom:5%;width:29%;height:38%}
+.sep-line{height:1px;background:linear-gradient(90deg,#9dffc0,transparent)}.sep-double{height:5px;border-top:1px solid #a5f9a2;border-bottom:1px solid #a5f9a2;background:none}.sep-dotted{height:2px;border-top:2px dotted #8dc9ab;background:none}.sep-dashed{height:2px;border-top:2px dashed #8dc9ab;background:none}.sep-glow{height:3px;background:#65ff9b;box-shadow:0 0 14px #43f793}.sep-gold{height:2px;background:linear-gradient(90deg,transparent,#ffc674,transparent)}.sep-cyan{height:2px;background:linear-gradient(90deg,#79d6ff,#6277e3)}.sep-magenta{height:3px;background:linear-gradient(90deg,#ff85ca,#995bff)}.sep-notches{height:10px;background:repeating-linear-gradient(90deg,#7bdc9e 0 10px,transparent 10px 19px)}.sep-gradient{height:7px;background:linear-gradient(90deg,#6a9af2,#44d998,#e3a76b);border-radius:5px}.sep-step{height:11px;background:linear-gradient(135deg,transparent 0 35%,#87e5ac 35% 45%,transparent 45%) center/22px 11px repeat-x}.sep-diamond{height:2px;background:linear-gradient(90deg,transparent,#99f9bf,transparent);position:relative}.sep-diamond:after{content:'◆';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#10211e;color:#a9ffd0;padding:0 12px;font-size:15px}.sep-led{height:6px;background:repeating-linear-gradient(90deg,#c2f9d1 0 4px,#173325 4px 12px)}.sep-brackets{height:2px;background:#437f59;position:relative}.sep-brackets:before{content:'◀';position:absolute;left:0;top:-11px;color:#9cfbb7}.sep-brackets:after{content:'▶';position:absolute;right:0;top:-11px;color:#9cfbb7}.sep-quiet{height:1px;background:#345344}.sep-none{height:0;margin:.3cqw 0}.stage-info-focus .stage-proof .proof-viewport{display:block}
+.media-banner{max-width:100%;max-height:32%;object-fit:contain;align-self:center;margin:1cqw auto}.stage-credits .media-banner{max-height:50%}.stage-credits .proof-viewport{background:#132821}.source-cta{font-size:1.3cqw;color:#e6ffd7;text-decoration:underline}.stage-public-lock .proof-frame{pointer-events:none}.stage-public-lock .proof-viewport:before{content:'PRESENTER LOCK — select Unlock Source to interact';position:absolute;top:1cqw;left:1cqw;right:1cqw;background:#143629e5;border:1px solid #8dfaaf;color:#c5fbd4;padding:.8cqw;z-index:2;text-align:center;font-size:1.15cqw}
+.public-app{min-height:100vh;display:flex;flex-direction:column;gap:8px;padding:12px;background:#050b09}.public-app .fgf-stage{width:min(100%,calc((100vh - 90px)*16/9));margin:0 auto;min-height:0}.public-app .public-toolbar{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}.public-app .public-toolbar b{color:#a3fac0}.public-app.fullscreen{padding:0;gap:0}.public-app.fullscreen .fgf-stage{height:100vh;width:100vw;max-width:none;aspect-ratio:auto;border:0;border-radius:0}.public-app.fullscreen .public-toolbar{position:absolute;z-index:12;right:12px;bottom:12px;opacity:.07;transition:opacity .2s}.public-app.fullscreen .public-toolbar:hover,.public-app.fullscreen .public-toolbar:focus-within{opacity:1}
+@media(max-width:750px){.fgf-stage{min-height:310px}.stage-top,.stage-bottom{font-size:1.5cqw}.public-app .fgf-stage{min-height:0}.stage-body{left:1%;right:1%}.stage-title{font-size:3cqw}}
+
+/* alpha.2 source adapter and broadcast revisions */
+.proof-viewport #fgfFrameSlot{min-height:0;flex:1;width:100%}.proof-viewport .proof-frame{display:block;min-height:100%}.source-notice{height:100%;min-height:0;padding:clamp(10px,1.5cqw,22px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1.1cqw;color:#cce7db;overflow:auto}.source-notice-icon{font-size:4.6cqw;color:#8dfaaf;line-height:1}.source-notice strong{font-size:2.1cqw;color:#e9fff0}.source-notice p{font-size:1.24cqw;line-height:1.45;max-width:65ch}.source-notice small{color:#a9c7b9;overflow-wrap:anywhere}.source-notice a{display:inline-block;border:1px solid #5bb98a;border-radius:8px;padding:.55cqw 1.1cqw;color:#d7ffe2;font-weight:800;text-decoration:none;background:#21593d}.proof-direct-image,.proof-direct-video{width:100%;height:100%;object-fit:contain;background:#101a19}.proof-status{overflow-wrap:anywhere;line-height:1.32}.proof-status-line{display:block;margin-top:.35cqw;color:#d7d1a6}.proof-status b{color:#bbfbd2}.stage-broadcast .proof-viewport{flex:1;min-height:60px}.stage-broadcast .source-notice{gap:.3cqw}.stage-broadcast .source-notice strong{font-size:1.4cqw}.stage-broadcast .source-notice p,.stage-broadcast .source-notice small{font-size:1cqw}.stage-broadcast .source-notice-icon{font-size:2cqw}.stage-broadcast .source-notice a{font-size:1cqw}.stage-broadcast .proof-status{font-size:.93cqw}.stage-public-lock .proof-direct-video,.stage-public-lock .proof-direct-image{pointer-events:none}
+
+.proof-actions button:disabled{display:none}
+
+/* alpha.5 source bundles, source tabs and presenter-friendly comparison */
+.proof-source-tabs{display:flex;flex-wrap:nowrap;gap:.35cqw;overflow-x:auto;scrollbar-width:thin;padding:.6cqw .65cqw;border-bottom:1px solid #315d48;background:#0c211a;max-height:7.2cqw;flex:0 0 auto}
+.proof-source-tab{min-width:0;max-width:32%;flex:1 0 18%;background:#173328;color:#a7cbb8;border:1px solid #335c47;border-radius:.55cqw;padding:.45cqw .65cqw;font-size:1cqw;line-height:1.3;text-align:left;cursor:pointer;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.proof-source-tab b{color:#7deda5}.proof-source-tab span{display:block;font-size:.88cqw;text-overflow:ellipsis;overflow:hidden}.proof-source-tab.active,.proof-source-tab[aria-selected=true]{background:#295640;border-color:#89f3af;color:#e3ffe9;box-shadow:inset 0 2px #81f7af}
+.proof-annotation{background:#143326;border-top:1px solid #3c7a56;display:grid;gap:.25cqw;padding:.55cqw .9cqw;max-height:6cqw;overflow:auto;flex:0 0 auto}.proof-annotation strong{color:#a5ffd0;font-size:.98cqw}.proof-annotation span{color:#d2e5d9;font-size:1.1cqw;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.proof-comparison{display:flex;overflow-x:auto;gap:.5cqw;padding:.65cqw;background:#10261e;border-top:1px solid #315d47;flex:0 0 auto;max-height:9.2cqw;scrollbar-width:thin}
+.proof-comparison-card{min-width:24%;flex:1 0 28%;padding:.55cqw .7cqw;background:#10221d;border:1px solid #486a55;color:#d6eedd;border-radius:.6cqw;text-align:left;display:flex;flex-direction:column;gap:.25cqw;cursor:pointer;overflow:hidden}
+.proof-comparison-card span{font-size:.9cqw;color:#99e8bb}.proof-comparison-card strong{font-size:1.04cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.proof-comparison-card small{font-size:.94cqw;max-height:3em;overflow:hidden;line-height:1.35;color:#c4d6ca}.proof-comparison-card.active{border-color:#a3ffb5;background:#1b3d2d}
+.stage-broadcast .proof-source-tabs{max-height:4cqw;padding:.15cqw}.stage-broadcast .proof-source-tab{padding:.2cqw .35cqw;max-width:36%;font-size:.8cqw}.stage-broadcast .proof-source-tab span{display:none}.stage-broadcast .proof-annotation{padding:.25cqw .4cqw;max-height:3.2cqw}.stage-broadcast .proof-annotation strong,.stage-broadcast .proof-annotation span{font-size:.72cqw}.stage-broadcast .proof-comparison{display:none}
+
+
+/* Alpha.6 structured composition in editor AND standalone exports. */
+.fgf-composer{display:grid;gap:.8cqw;margin:1.2cqw 0 1cqw;min-width:0}
+.fgf-block{border-left:3px solid var(--block-color,#8dfaaf);border-radius:.55cqw;background:#183028bd;padding:.95cqw 1.15cqw;min-width:0;overflow-wrap:anywhere;color:#e2f3e7}
+.fgf-block.tone-mint{--block-color:#8dfaaf}.fgf-block.tone-gold{--block-color:#facd82}.fgf-block.tone-sky{--block-color:#a5deff}.fgf-block.tone-purple{--block-color:#d8c0ff}.fgf-block.tone-neutral{--block-color:#8ba69b}
+.fgf-block h2{color:var(--block-color);font-size:1.7cqw;line-height:1.25;margin:0 0 .3cqw}
+.fgf-block strong{display:block;color:var(--block-color);font-size:1.25cqw;margin-bottom:.3cqw}
+.fgf-block p,.fgf-block li,.fgf-block blockquote{font-size:1.18cqw;line-height:1.5;white-space:pre-wrap;margin:0}
+.fgf-block small,.fgf-block figcaption{display:block;font-size:1cqw;color:#adc8b8;margin-top:.4cqw}
+.fgf-block.block-compact{padding:.55cqw .8cqw}.fgf-block.block-compact p{font-size:1.03cqw}
+.fgf-block.block-emphasis{background:#234538c9;padding:1.25cqw}.fgf-block.block-emphasis strong{font-size:1.6cqw}
+.fgf-block-quote{background:#231f1bbd;border-left-width:4px}.fgf-block-quote blockquote{font-size:1.45cqw;font-style:italic}
+.fgf-block .block-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75cqw}
+.fgf-block .block-two>*{border:1px solid #567866;border-radius:.4cqw;background:#0f211e;padding:.7cqw}
+.fgf-block-timeline .block-timeline{border-left:2px dashed var(--block-color);padding-left:1cqw}.block-timeline span{color:var(--block-color);font-weight:750}
+.fgf-block ul{margin:.4cqw 0 0;padding-left:1.8cqw}.fgf-block li+li{margin-top:.3cqw}
+.fgf-block pre{white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;font-size:1.08cqw;line-height:1.4;padding:.8cqw;border-radius:.4cqw;background:#071510;margin:0}
+.fgf-block .block-rule{display:flex;gap:.7cqw;align-items:center;color:var(--block-color);font-size:1.1cqw;font-weight:700}.fgf-block .block-rule:before,.fgf-block .block-rule:after{content:'';height:2px;flex:1;background:linear-gradient(90deg,transparent,var(--block-color),transparent)}
+.fgf-block-divider{border:0;background:none;padding:.25cqw .5cqw}
+.fgf-block figure{margin:0}.fgf-block img{display:block;max-height:24cqw;max-width:100%;margin:auto;object-fit:contain;border-radius:.4cqw}
+.fgf-block .block-cite-link{display:inline-block;margin-top:.45cqw;font-size:1.05cqw;color:#b0e5ff}.block-cite-missing,.block-image-empty{display:block;color:#d6b991;font-size:1.02cqw}
+.fgf-block.composer-editable{cursor:pointer;outline:1px dashed #3c6d50;outline-offset:1px}.fgf-block.composer-editable:hover,.fgf-block.composer-editable.composer-selected{outline:2px solid #afffc0;background:#214a35}
+.stage-broadcast .fgf-composer{gap:.25cqw;margin:.3cqw 0}.stage-broadcast .fgf-block{padding:.4cqw .5cqw}.stage-broadcast .fgf-block h2{font-size:1.06cqw}.stage-broadcast .fgf-block p,.stage-broadcast .fgf-block li,.stage-broadcast .fgf-block strong{font-size:.9cqw}.stage-broadcast .fgf-block small{font-size:.75cqw}.stage-broadcast .fgf-block-quote blockquote{font-size:1cqw}
+@media(max-width:750px){.fgf-block .block-two{grid-template-columns:1fr}.fgf-block p,.fgf-block li{font-size:1.7cqw}.fgf-block strong{font-size:1.8cqw}}
+
+
+/* Alpha.7: bounded compositional regions. Full-width and summary never overlay the proof viewport. */
+.stage-body.has-stage-regions{grid-template-rows:var(--fgf-wide-h,0px) minmax(0,1fr) var(--fgf-summary-h,0px);row-gap:.7cqw}
+/* Values come only from the per-page allowlisted, clamped stage variables. */
+.stage-body.has-wide{--fgf-wide-h:var(--fgf-page-wide,24%)}
+.stage-body.has-summary{--fgf-summary-h:var(--fgf-page-summary,19%)}
+.stage-body.has-stage-regions>.stage-information,.stage-body.has-stage-regions>.stage-proof{grid-row:2;min-height:0}
+.stage-body.has-stage-regions>.stage-information{grid-column:1}
+.stage-body.has-stage-regions>.stage-proof{grid-column:2}
+.stage-body.has-stage-regions>.stage-wide-region{grid-row:1;grid-column:1/-1}
+.stage-body.has-stage-regions>.stage-summary-region{grid-row:3;grid-column:1/-1}
+.stage-wide-region,.stage-summary-region{min-height:0;min-width:0;overflow:auto;scrollbar-width:thin;border:1px solid #446e57;border-radius:1cqw;background:#102720e8;padding:.7cqw 1.2cqw}
+.stage-wide-region{border-left:3px solid var(--mint)}
+.stage-summary-region{border-left:3px solid var(--gold);background:#17231eea}
+.fgf-composer-region-wide,.fgf-composer-region-summary{display:flex;gap:1cqw;align-items:stretch;flex-wrap:nowrap;margin:0;width:100%;min-width:0}
+.fgf-composer-region-wide>.fgf-block,.fgf-composer-region-summary>.fgf-block{flex:1 1 0;min-width:0;min-height:0;overflow:auto;max-height:100%;margin:0}
+.fgf-composer-region-proof{min-height:0;max-height:34%;overflow:auto;border-top:1px solid #365b48;padding:.5cqw}
+.fgf-composer-region-proof .fgf-block{margin:.45cqw}
+.block-source-index{padding-left:1.3em;margin:.45cqw 0;display:grid;gap:.35cqw}
+.block-source-index li{display:flex;gap:1cqw;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:1.1cqw}
+.block-source-index a{color:var(--sky);white-space:nowrap}
+/* Single-panel template families still have a full-width reading area. */
+.stage-body.has-stage-regions.stage-reader>.stage-information,
+.stage-body.has-stage-regions.stage-countdown>.stage-information,
+.stage-body.has-stage-regions.stage-quote>.stage-information{grid-column:1/-1}
+.stage-body.has-stage-regions.stage-vertical{grid-template-rows:var(--fgf-wide-h,0px) minmax(0,1fr) var(--fgf-summary-h,0px)}
+.stage-body.has-stage-regions.stage-vertical>.stage-proof{grid-column:2}
+.stage-broadcast .stage-body.has-stage-regions{--fgf-wide-h:0px;--fgf-summary-h:0px;row-gap:0}
+.stage-broadcast .stage-wide-region,.stage-broadcast .stage-summary-region{display:none}
+/* Broadcast renders additional regions via the explanation panel instead of covering reserved overlays. */
+.stage-broadcast .stage-information .broadcast-region-label{display:block}
+.stage-mobile-preview{max-width:430px;margin-left:auto;margin-right:auto;aspect-ratio:9/16;min-height:690px}
+.stage-mobile-preview .stage-body{display:flex;flex-direction:column;overflow:auto;top:8%;bottom:8%;gap:2cqw;grid-template-columns:none}
+.stage-mobile-preview .stage-information{flex:0 0 auto;max-height:47%;min-height:30%;overflow:auto}
+.stage-mobile-preview .stage-proof{flex:1 1 auto;min-height:35%}
+.stage-mobile-preview .stage-wide-region,.stage-mobile-preview .stage-summary-region{flex:0 0 auto;max-height:25%;width:100%}
+.stage-mobile-preview .stage-title{font-size:clamp(19px,4.4cqw,30px)}
+.stage-mobile-preview .stage-lede{font-size:clamp(14px,2.6cqw,17px)}
+.stage-mobile-preview .stage-body-text{font-size:clamp(12px,2.2cqw,16px)}
+.stage-mobile-preview .stage-tag{font-size:clamp(11px,2.2cqw,14px)}
+.stage-mobile-preview .editor-split-handle{display:none}
+@media(max-width:720px){
+ .public-app .fgf-stage{aspect-ratio:9/14;min-height:670px}
+ .public-app .stage-body{display:flex;flex-direction:column;overflow:auto;top:8%;bottom:8%;gap:2cqw}
+ .public-app .stage-information{flex:0 0 auto;min-height:24%;max-height:46%}
+ .public-app .stage-proof{flex:1 1 auto;min-height:36%}
+ .public-app .stage-wide-region,.public-app .stage-summary-region{flex:0 0 auto;max-height:25%;width:100%}
+ .public-app .stage-title{font-size:clamp(18px,4cqw,30px)}
+ .public-app .stage-lede,.public-app .stage-body-text{font-size:clamp(13px,2.4cqw,17px)}
+}
+
+.stage-proof .fgf-composer-region-proof{flex:0 0 auto;min-height:50px;max-height:32%;overflow:auto;scrollbar-width:thin}
+
+/* Override the default OBS rectangle only with explicit page-project layout values. */
+.stage-broadcast .stage-body{left:var(--obs-left,31%);top:var(--obs-top,11%);right:var(--obs-right,2%);bottom:var(--obs-bottom,44%)}
+
+.stage-broadcast .broadcast-relocated{border-top:1px solid #56846c;margin-top:.5cqw;padding-top:.5cqw;display:grid;gap:.5cqw}
+.stage-broadcast .broadcast-relocated .fgf-composer{display:grid;gap:.4cqw;min-height:0;width:100%;margin:0}
+.stage-broadcast .broadcast-relocated .fgf-block{margin:0;min-width:0}
+.stage-broadcast .broadcast-region-label{color:#b6e8b9;font-size:1cqw;letter-spacing:.1em}
+/* Keep source-card headings reachable when top/bottom regions shorten the proof viewport. */
+.stage-body.has-stage-regions .source-notice{justify-content:flex-start;gap:.45cqw;overscroll-behavior:contain}
+.stage-body.has-stage-regions .source-notice-icon{display:none}
+.stage-body.has-stage-regions .source-notice strong{font-size:1.5cqw}
+.stage-body.has-stage-regions .source-notice p{font-size:1.12cqw}
+
+/* alpha.8 structured evidence records */
+.proof-annotation.evidence-record{max-height:11cqw;gap:.38cqw}.evidence-record b{color:#a9e5ff}.stage-broadcast .proof-annotation.evidence-record{max-height:6cqw}
+/* Alpha.9: genuinely distinct data, article, and multi-pane stage compositions. */
+.stage-feature-layout{overflow:hidden;gap:1.1cqw;min-height:0}
+.stage-feature-layout>*{min-width:0;min-height:0}
+.stage-feature-layout .stage-information,.stage-feature-layout .stage-proof,.stage-feature-layout .feature-extra{height:100%;overflow:auto;scrollbar-width:thin}
+.stage-feature-layout .stage-information{padding:1.5cqw}
+.stage-feature-layout .stage-title{font-size:2.1cqw;line-height:1.12}
+.stage-feature-layout .stage-lede{font-size:1.25cqw}
+.stage-feature-layout .stage-body-text{font-size:1.08cqw}
+.feature-extra{background:#132922e8;border:1px solid #3b7758;border-radius:1.1cqw;padding:1.2cqw;color:#b9d8c4}
+.feature-extra p{font-size:1.22cqw;line-height:1.46;margin:.8cqw 0;overflow-wrap:anywhere}
+.feature-card-label{font-weight:800;color:var(--mint);letter-spacing:.12em;font-size:1.04cqw;margin-bottom:.9cqw}
+.feature-ref{border-top:1px solid #3b5649;padding:.7cqw 0;display:grid;gap:.25cqw;font-size:1.1cqw}.feature-ref span{color:var(--gold);font-size:1cqw}.feature-ref a{overflow-wrap:anywhere}
+.layout-triad{grid-template-columns:1fr 1.18fr .78fr}.layout-quad{grid-template-columns:1fr 1.05fr;grid-template-rows:1fr 1fr}.layout-mosaic{grid-template-columns:1.3fr 1fr 1fr;grid-template-rows:52% 1fr}.layout-flow{grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr}.layout-technical{grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:1fr 1fr}.layout-gallerywall{grid-template-columns:1fr 1.45fr;grid-template-rows:42% 1fr}.layout-ledger{grid-template-columns:1fr 1fr;grid-template-rows:40% 1fr}
+.layout-quad>.feature-intro{grid-column:1;grid-row:1}.layout-quad>.stage-proof{grid-column:2;grid-row:1 / span 2}.layout-quad>.feature-findings{grid-column:1;grid-row:2}.layout-quad>.feature-sources{grid-column:1;grid-row:2;display:none}
+.layout-mosaic>.feature-intro{grid-column:1;grid-row:1 / 3}.layout-mosaic>.stage-proof{grid-column:2 / 4;grid-row:1}.layout-mosaic>.feature-findings{grid-column:2;grid-row:2}.layout-mosaic>.feature-sources{grid-column:3;grid-row:2}
+.layout-flow>.feature-intro{grid-column:1;grid-row:1}.layout-flow>.feature-findings{grid-column:2;grid-row:1}.layout-flow>.stage-proof{grid-column:2 / 4;grid-row:2}.layout-flow>.feature-sources{grid-column:3;grid-row:1}
+.layout-technical>.feature-intro{grid-column:1;grid-row:1}.layout-technical>.feature-ledger{grid-column:2 / 4;grid-row:1}.layout-technical>.stage-proof{grid-column:1 / 3;grid-row:2}.layout-technical>.feature-findings{grid-column:3;grid-row:2}
+.layout-gallerywall>.feature-intro{grid-column:1;grid-row:1}.layout-gallerywall>.feature-gallery{grid-column:2;grid-row:1/3}.layout-gallerywall>.stage-proof{grid-column:1;grid-row:2}.layout-gallerywall>.feature-sources{display:none}
+.layout-ledger>.feature-intro{grid-column:1;grid-row:1}.layout-ledger>.feature-ledger{grid-column:1 / 3;grid-row:2}.layout-ledger>.stage-proof{grid-column:2;grid-row:1}
+.layout-blog{display:block;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;background:#07130f}
+.feature-scroll{max-width:100%;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.9fr);gap:1.5cqw;padding:1.5cqw}
+.feature-article-hero{grid-column:1/-1;padding:2.4cqw;background:linear-gradient(130deg,#1b4331,#0b1713);border-left:5px solid var(--mint);border-radius:1cqw}
+.feature-article-hero h1{font-size:4cqw;line-height:1.1}.feature-article-hero p{font-size:1.4cqw;color:#d6e9de;margin-top:1.2cqw}
+.feature-article-prose{grid-column:1;min-width:0;border:1px solid #365d45;background:#10221d;padding:2cqw;border-radius:1cqw;font-size:1.3cqw;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.feature-article-proof{grid-column:2;min-width:0;min-height:360px;max-height:670px}.feature-article-proof .stage-proof{height:100%;min-height:360px}
+.layout-blog .feature-sources{grid-column:1/-1;max-height:none;overflow:visible}
+.feature-ledger-scroll,.block-table-scroll{max-width:100%;overflow:auto;scrollbar-width:thin}
+.feature-ledger table,.block-table-scroll table{border-collapse:collapse;width:100%;min-width:520px;font-size:1.02cqw}
+.feature-ledger th,.feature-ledger td,.block-table-scroll th,.block-table-scroll td{border:1px solid #40664e;padding:.65cqw;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.feature-ledger th,.block-table-scroll th{background:#28513a;color:#e5ffed;position:sticky;top:0}
+.feature-gallery-grid,.block-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8cqw}
+.feature-gallery-grid figure,.block-media-grid figure{margin:0;min-width:0;border:1px solid #49745b;border-radius:.8cqw;background:#0c1c15;overflow:hidden}
+.feature-gallery-grid img,.block-media-grid img{width:100%;height:11cqw;object-fit:contain;background:#050908}.feature-gallery-grid figcaption,.block-media-grid figcaption{padding:.6cqw;font-size:1.05cqw}
+.feature-emoji{text-align:center;font-size:6cqw}.block-sticker-emoji{font-size:4.5cqw;line-height:1.2;text-align:center}.block-sticker-label{text-align:center;font-weight:bold}
+.block-tile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.6cqw;margin-top:.7cqw}.block-tile{background:#0d2920;border:1px solid #50816a;border-radius:.7cqw;padding:.7cqw;min-width:0}.block-tile span{color:var(--gold)}.block-tile b{display:block}.block-tile p{margin:.4cqw 0}
+.block-link-list{padding-left:1.5em;margin:.6cqw 0}.block-link-list li{margin:.3cqw 0}.block-blog-section{padding:1.2cqw;border-left:3px solid var(--mint);background:#0a2019}.block-eyebrow{color:var(--gold);font-size:.9cqw;letter-spacing:.1em}.block-blog-section h2{font-size:2cqw}
+.fgf-block[style*="--block-custom"]{border-color:var(--block-custom)!important;background:linear-gradient(150deg,var(--block-wash),#10211ecc)!important}
+.stage-feature-layout .fgf-composer{max-height:none}.stage-feature-layout .fgf-block{margin:.7cqw 0}
+.stage-feature-layout .stage-proof .proof-viewport{min-height:135px;overflow:hidden;display:flex;flex-direction:column}.stage-feature-layout .proof-actions{flex-shrink:0}.stage-feature-layout .proof-frame{overflow:auto}
+.stage-vertical .stage-proof .proof-viewport{min-height:75px}.stage-vertical .stage-proof{overflow:auto}.stage-vertical .proof-frame{pointer-events:auto}
+.stage-public-lock .proof-frame{pointer-events:none!important}
+.stage-broadcast .stage-feature-layout{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+@media(max-width:700px){.stage-feature-layout:not(.layout-blog){display:flex;flex-direction:column;overflow:auto;min-height:0}.stage-feature-layout>*{flex:0 0 auto;min-height:200px;max-height:none!important;width:100%}.feature-scroll{display:flex;flex-direction:column}.feature-article-hero,.feature-article-prose,.feature-article-proof,.feature-sources{width:100%}.feature-article-proof{min-height:300px}}
+.stage-mobile-preview .stage-feature-layout{display:flex;flex-direction:column;overflow:auto}.stage-mobile-preview .stage-feature-layout>*{flex:0 0 auto;min-height:200px;max-height:none;width:100%}.stage-mobile-preview .feature-scroll{display:flex;flex-direction:column}
+
+/* Alpha.9 layout refinements: four visible quadrants and continuous storyboard. */
+.layout-quad>.stage-proof{grid-column:2;grid-row:1}
+.layout-quad>.feature-sources{grid-column:2;grid-row:2;display:block}
+.layout-flow>.stage-proof{grid-column:1 / 4;grid-row:2}
+
+/* Alpha.10: targetable canvas, panels, typography and distinct grid cells. */
+.fgf-stage{background:var(--fgf-canvas-surface,radial-gradient(circle at 68% -12%,#143b2d,#081211 59%,#070d0d))}
+.fgf-stage .stage-top{background:var(--fgf-header-surface,#0a1d18ec);color:var(--fgf-header-text,inherit);border-color:var(--fgf-header-border,#335443)}
+.fgf-stage .stage-bottom{background:var(--fgf-footer-surface,#0a1d18ec);color:var(--fgf-footer-text,#b0cbbe);border-color:var(--fgf-footer-border,#335443)}
+.fgf-stage .stage-information{background:var(--fgf-information-surface,#10211edb);color:var(--fgf-information-text,inherit);border-color:var(--fgf-information-border,#3e6353)}
+.fgf-stage .stage-proof{background:var(--fgf-proof-surface,#101f1d);color:var(--fgf-proof-text,inherit);border-color:var(--fgf-proof-border,#3e6353)}
+.fgf-stage .stage-information .stage-title,.fgf-stage .feature-article-hero h1{color:var(--fgf-title-text,inherit)}
+.fgf-stage .stage-information .stage-lede,.fgf-stage .stage-information .stage-body-text,.fgf-stage .stage-information .stage-tag{color:var(--fgf-text-text,inherit)}
+.fgf-stage .feature-intro{background:var(--fgf-intro-surface,var(--fgf-information-surface,#10211edb));color:var(--fgf-intro-text,inherit);border-color:var(--fgf-intro-border,var(--fgf-information-border,#3e6353))}
+.fgf-stage .feature-findings{background:var(--fgf-findings-surface,#132922e8);color:var(--fgf-findings-text,inherit);border-color:var(--fgf-findings-border,#3b7758)}
+.fgf-stage .feature-sources{background:var(--fgf-sources-surface,#132922e8);color:var(--fgf-sources-text,inherit);border-color:var(--fgf-sources-border,#3b7758)}
+.fgf-stage .feature-ledger{background:var(--fgf-ledger-surface,#132922e8);color:var(--fgf-ledger-text,inherit);border-color:var(--fgf-ledger-border,#3b7758)}
+.fgf-stage .feature-gallery{background:var(--fgf-gallery-surface,#132922e8);color:var(--fgf-gallery-text,inherit);border-color:var(--fgf-gallery-border,#3b7758)}
+.fgf-stage .feature-article-hero{background:var(--fgf-hero-surface,linear-gradient(130deg,#1b4331,#0b1713));color:var(--fgf-hero-text,inherit);border-color:var(--fgf-hero-border,var(--mint))}
+.fgf-stage .feature-article-prose{background:var(--fgf-prose-surface,#10221d);color:var(--fgf-prose-text,inherit);border-color:var(--fgf-prose-border,#365d45)}
+.fgf-stage .feature-extra .feature-card-label{color:var(--fgf-feature-label,var(--mint))}
+.fgf-stage .fgf-block{color:var(--fgf-block-text,#e2f3e7);background:var(--fgf-block-surface,#183028bd);border-left-color:var(--fgf-block-border,var(--block-custom,var(--block-color,#8dfaaf)))}
+.fgf-stage .fgf-block[style*="--block-custom"]{background:var(--fgf-block-surface,linear-gradient(150deg,var(--block-wash),#10211ecc))!important;border-color:var(--fgf-block-border,var(--block-custom))!important}
+.fgf-stage .fgf-block :is(p,li,small,td,figcaption,code,blockquote,.block-tile b){color:var(--fgf-block-text,inherit)}
+.fgf-stage .fgf-block :is(h2,strong,.block-sticker-label){color:var(--fgf-block-accent,var(--block-custom,var(--block-color,#8dfaaf)))}
+.fgf-stage .fgf-block :is(.block-tile,.block-blog-section){background:var(--fgf-block-surface,#0d2920)}
+.fgf-stage .fgf-block .block-rule{color:var(--fgf-block-accent,var(--block-color))}
+/* Visible selection works on blank panels and non-block feature cells. Never affects exports. */
+.fgf-stage .fgf-paint-selected{outline:3px dashed #f8d48a!important;outline-offset:-4px;box-shadow:inset 0 0 0 2px #121e15!important}
+.canvas-shell.paint-target-canvas{outline:2px dashed #f8d48a;outline-offset:-4px}
+.fab-color-target-select{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.fab-color-target-select select{width:100%;padding:8px;border:1px solid #5b9974;border-radius:8px;background:#13291e;color:#eaffef}
+.fab-color-target-select .fab-color-target-notice{color:#e8d7a7;font-size:11px}
+/* Additional alpha.10 editable styling slots. */
+.fgf-stage{color:var(--fgf-canvas-text,var(--text));border-color:var(--fgf-canvas-border,#416c51)}
+.fgf-stage .stage-information{border-left-color:var(--fgf-information-accent,var(--mint))}
+.fgf-stage .proof-heading strong{color:var(--fgf-proof-accent,#c1fbd1)}
+.fgf-stage .stage-top strong{color:var(--fgf-header-accent,#bcfac8)}
+.fgf-stage .stage-bottom .watermark{color:var(--fgf-footer-accent,#c7ffd0)}
+.fgf-stage .stage-information .stage-tag{color:var(--fgf-information-accent,var(--mint))}
+.fgf-stage .feature-intro .stage-tag{color:var(--fgf-intro-accent,var(--mint))}
+.fgf-stage .feature-findings .feature-card-label{color:var(--fgf-findings-accent,var(--mint))}
+.fgf-stage .feature-sources .feature-card-label{color:var(--fgf-sources-accent,var(--mint))}
+.fgf-stage .feature-ledger .feature-card-label{color:var(--fgf-ledger-accent,var(--mint))}
+.fgf-stage .feature-gallery .feature-card-label{color:var(--fgf-gallery-accent,var(--mint))}
+.fgf-stage .feature-article-hero .stage-tag{color:var(--fgf-hero-accent,var(--mint))}
+.fgf-stage .feature-article-prose :is(h1,h2,strong){color:var(--fgf-prose-accent,inherit)}
+
+.fgf-stage.fgf-paint-selected{outline:3px dashed #f8d48a!important;outline-offset:-4px}
+.fgf-stage .stage-wide-region{background:var(--fgf-wide-surface,transparent);color:var(--fgf-wide-text,inherit);border:1px solid var(--fgf-wide-border,transparent)}
+.fgf-stage .stage-summary-region{background:var(--fgf-summary-surface,transparent);color:var(--fgf-summary-text,inherit);border:1px solid var(--fgf-summary-border,transparent)}
+.fgf-stage .layout-blog{background:var(--fgf-canvas-surface,#07130f)}
+/* Remaining Color Studio layers have visible, local effects. */
+.fgf-stage{border-color:var(--fgf-canvas-accent,var(--fgf-canvas-border,#416c51))}
+.fgf-stage .stage-title{background:var(--fgf-title-surface,transparent);border-bottom:2px solid var(--fgf-title-border,transparent);text-shadow:0 0 10px var(--fgf-title-accent,transparent)}
+.fgf-stage .stage-lede,.fgf-stage .stage-body-text{background:var(--fgf-text-surface,transparent);border-left:3px solid var(--fgf-text-accent,transparent);border-bottom:1px solid var(--fgf-text-border,transparent);padding-left:.2cqw}
+.fgf-stage .stage-wide-region{border-left-color:var(--fgf-wide-accent,var(--fgf-wide-border,var(--mint)))}
+.fgf-stage .stage-summary-region{border-left-color:var(--fgf-summary-accent,var(--fgf-summary-border,var(--mint)))}
+.fgf-stage .feature-article-hero{border-left-color:var(--fgf-hero-accent,var(--fgf-hero-border,var(--mint)))}
+.fgf-stage .feature-article-prose{border-left-color:var(--fgf-prose-accent,var(--fgf-prose-border,#365d45))}
+.fgf-stage .stage-information .stage-separator{background:var(--fgf-title-accent,var(--mint))}
+
+.fgf-stage .stage-proof .proof-viewport{background:var(--fgf-proof-surface,linear-gradient(135deg,#152921,#10151a))}
+.fgf-stage .stage-proof .proof-status{color:var(--fgf-proof-text,#d7d1a6)}
+.fgf-stage .stage-top span{color:var(--fgf-header-text,inherit)}
+.fgf-stage .stage-bottom span{color:var(--fgf-footer-text,inherit)}
+
+/* Alpha.11: Six-by-four grid studio; only opt-in pages override legacy layouts. */
+.stage-feature-layout.layout-grid-custom{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:repeat(4,minmax(0,1fr))!important;gap:clamp(5px,.72cqw,14px);min-height:0}
+.layout-grid-custom>[data-grid-cell]{min-width:0;min-height:0;position:relative;box-sizing:border-box;display:block!important;max-height:none}
+.layout-grid-custom>.stage-proof{display:flex!important;flex-direction:column;min-height:0}
+.layout-grid-custom>.stage-proof .proof-viewport{min-height:85px;flex:1 1 75px}
+.layout-grid-custom>.stage-proof .proof-actions{flex:0 0 auto}
+.layout-grid-custom .feature-ledger-scroll{max-height:100%;overflow:auto}
+.layout-grid-custom .feature-extra{scrollbar-width:thin}
+.fgf-cell-handle{position:absolute;z-index:25;right:5px;top:5px;max-width:75%;padding:5px 8px;border:1px solid #90e8b2;border-radius:9px;background:#143d30ed;color:#e8fff2;font-size:12px;font-weight:700;cursor:grab;user-select:none;touch-action:none;box-shadow:0 2px 10px #0008}
+.fgf-cell-handle:focus-visible{outline:3px solid #ffd578;outline-offset:3px}
+.fgf-cell-handle span{font-size:11px}
+.fgf-cell-handle:active{cursor:grabbing}
+.fgf-stage [data-grid-cell].fgf-cell-selected{outline:3px solid #f2cd7c!important;outline-offset:-3px}
+.fgf-stage [data-grid-cell].fgf-grid-drop{outline:4px dashed #8dfaaf!important;outline-offset:-4px}
+.grid-studio{display:grid;gap:10px;min-width:0}
+.grid-studio .grid-cell-choices{display:flex;flex-wrap:wrap;gap:5px}
+.grid-studio .grid-cell-choices button{flex:1 1 112px}
+.grid-studio .grid-cell-choices button.selected{background:#255f43;border-color:#abffd0;color:#fff}
+.grid-studio .grid-studio-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid-studio .grid-studio-fields label{display:grid;gap:3px;font-size:12px}
+.grid-studio .grid-studio-fields select{width:100%;background:#0d2119;color:#eaffef;padding:7px;border:1px solid #5b9974;border-radius:7px}
+.grid-studio button{border:1px solid #5f9872;border-radius:8px;padding:7px;background:#18392c;color:#eaffee;cursor:pointer}
+.grid-studio button:disabled{opacity:.35;cursor:not-allowed}
+.grid-studio .grid-studio-actions{display:flex;gap:6px;flex-wrap:wrap}
+.grid-studio .grid-studio-visual{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,24px);gap:3px;overflow:hidden;border:1px solid #50785e;padding:5px;border-radius:9px;background:#0a1b14}
+.grid-studio .grid-studio-visual button{font-size:10px;min-width:0;min-height:0;padding:0;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid-studio .grid-studio-visual button.selected{border:2px solid #ffde96;background:#426c4b}
+.grid-studio .grid-studio-help{font-size:12px;color:#b5d8c6;line-height:1.45}
+@media(max-width:700px){.stage-feature-layout.layout-grid-custom{display:flex!important;flex-direction:column;overflow:auto}.stage-feature-layout.layout-grid-custom>[data-grid-cell]{grid-column:auto!important;grid-row:auto!important;flex:0 0 auto;min-height:230px;overflow:auto!important;width:100%}}
+.stage-mobile-preview .stage-feature-layout.layout-grid-custom{display:flex!important;flex-direction:column}
+.stage-mobile-preview .stage-feature-layout.layout-grid-custom>[data-grid-cell]{grid-column:auto!important;grid-row:auto!important;flex:0 0 auto;min-height:230px;overflow:auto!important;width:100%}
+
+/* Alpha.13: public inter-chapter relationship strip, shown in editor and exported HTML. */
+.fgf-chapter-links{position:absolute;z-index:7;left:2.2%;right:2.2%;bottom:6.6%;display:flex;align-items:center;gap:.55cqw;padding:.42cqw .8cqw;min-height:3.4cqw;max-height:5.2cqw;background:#0a1b16f5;border:1px solid #4d775d;border-radius:.7cqw;overflow-x:auto;scrollbar-width:thin;white-space:nowrap}
+.fgf-chapter-links-head{flex:0 0 auto;color:#8ae9b4;font-weight:900;font-size:.9cqw;letter-spacing:.08em}
+.fgf-chapter-jump{flex:0 0 auto;cursor:pointer;border:1px solid #4a8365;background:#193b2d;border-radius:.55cqw;padding:.35cqw .75cqw;color:#e0ffe9;font-size:1.05cqw;max-width:23cqw;overflow:hidden;text-overflow:ellipsis}
+.fgf-chapter-jump b{color:#a5ffd0;margin-right:.5cqw}
+.fgf-chapter-jump:hover,.fgf-chapter-jump:focus-visible{outline:2px solid #83fac0;background:#26573f}
+.stage-broadcast .fgf-chapter-links{left:31%;right:2%;bottom:6.4%;font-size:.9cqw;max-height:4.2cqw}
+@media(max-width:750px){.fgf-chapter-links{padding:5px;gap:5px;max-height:36px;bottom:6.5%}.fgf-chapter-jump{font-size:11px;max-width:40vw;padding:4px 6px}.fgf-chapter-links-head{font-size:9px}}
+
+/* Alpha.21: public choice-driven story routing. A condition is a visible label, never executable script. */
+.fgf-chapter-links.fgf-route-active{max-height:7.7cqw;flex-wrap:nowrap;gap:.55cqw;min-height:4cqw}
+.fgf-route-prompt{display:block;flex:0 1 17cqw;min-width:9cqw;color:#e5f7e9;font-size:1cqw;line-height:1.18;white-space:normal;overflow-wrap:anywhere;max-height:6cqw;overflow-y:auto}
+.fgf-route-choice{background:#34402a;border-color:#e0bf78;min-width:9cqw;white-space:normal;text-align:left;line-height:1.15}
+.fgf-route-choice b{color:#ffdd9e}.fgf-route-choice small{display:block;color:#ffdfac;font-size:.8em;margin-top:3px;white-space:normal}
+.fgf-route-restart{border-color:#d99ef1;background:#34263e}
+.stage-broadcast .fgf-chapter-links.fgf-route-active{max-height:5.4cqw}.stage-broadcast .fgf-route-prompt{font-size:.85cqw;max-height:4cqw}
+@media(max-width:750px){.fgf-chapter-links.fgf-route-active{max-height:88px;min-height:42px}.fgf-route-prompt{min-width:110px;font-size:10px}.fgf-route-choice{min-width:105px}}
+
+/* Alpha.22 — Nested public compositions, safe group spans and readable article layouts. */
+.fgf-composer .fgf-layout-section{display:grid;grid-template-columns:repeat(var(--fgf-layout-cols,2),minmax(0,1fr));gap:clamp(6px,.85cqw,18px);width:100%;min-width:0;max-width:100%;align-items:stretch}
+.fgf-layout-section>.fgf-layout-cell,.fgf-layout-subgrid>.fgf-layout-cell{min-width:0;min-height:0;grid-column:span var(--fgf-cell-span,1);overflow:var(--fgf-cell-overflow,auto);border-radius:.7cqw}
+.fgf-layout-section .fgf-block{margin:0!important;height:100%;box-sizing:border-box;min-width:0;overflow-wrap:anywhere}
+.fgf-layout-subgrid{display:grid;grid-template-columns:repeat(var(--fgf-layout-cols,2),minmax(0,1fr));gap:clamp(6px,.85cqw,18px);grid-column:1/-1;min-width:0;align-items:stretch}
+.fgf-layout-section .fgf-layout-subgrid>.fgf-layout-cell{grid-column:span var(--fgf-cell-span,1)}
+.fgf-composer-region-wide>.fgf-layout-section,.fgf-composer-region-summary>.fgf-layout-section{flex:1 1 100%;min-width:0;max-height:100%;overflow:auto}
+.fgf-layout-section .fgf-block .block-table-scroll{max-height:24cqw;overflow:auto}
+.feature-scroll{grid-template-columns:minmax(0,var(--fgf-article-main,65%)) minmax(0,1fr)}
+.feature-scroll.article-proof-inline,.feature-scroll.article-proof-wide{grid-template-columns:minmax(0,1fr)}
+.article-proof-inline .feature-article-prose,.article-proof-wide .feature-article-prose{grid-column:1/-1}
+.article-proof-inline .feature-article-proof,.article-proof-wide .feature-article-proof{grid-column:1/-1;min-height:400px;max-height:none}
+.article-proof-wide .feature-article-proof{min-height:570px}
+.article-proof-inline .feature-article-proof .stage-proof,.article-proof-wide .feature-article-proof .stage-proof{min-height:400px}
+.feature-scroll.article-proof-side .feature-article-proof{position:sticky;top:1cqw;align-self:start}
+.feature-scroll.article-proof-side .feature-article-prose{grid-column:1}
+@media(max-width:750px){.fgf-composer .fgf-layout-section,.fgf-layout-subgrid{grid-template-columns:1fr!important}.fgf-layout-section>.fgf-layout-cell,.fgf-layout-subgrid>.fgf-layout-cell{grid-column:1/-1!important;overflow:auto}.feature-scroll .feature-article-proof{position:static;min-height:280px}.feature-scroll{grid-template-columns:minmax(0,1fr)}}
+.stage-mobile-preview .fgf-layout-section,.stage-mobile-preview .fgf-layout-subgrid{grid-template-columns:minmax(0,1fr)}
+.stage-mobile-preview .fgf-layout-cell{grid-column:1/-1!important}
+
+.stage-broadcast .stage-feature-layout.layout-blog{display:block!important;overflow:auto;min-height:0}
+
+/* Alpha.23 Theme Forge public-safe visual presets. Preserve per-block CSS color overrides. */
+.fgf-stage .fgf-block.visual-glass{backdrop-filter:blur(9px);background:var(--fgf-block-surface,rgba(25,52,45,.46));border:1px solid var(--fgf-block-border,rgba(150,215,185,.45));border-radius:18px}
+.fgf-stage .fgf-block.visual-outline{background:var(--fgf-block-surface,transparent);border:2px solid var(--fgf-block-border,var(--fgf-theme-accent,#8dfaaf));border-radius:8px}
+.fgf-stage .fgf-block.visual-solid{background:var(--fgf-block-surface,var(--fgf-information-surface,#183028));border:1px solid var(--fgf-block-border,var(--fgf-theme-accent,#8dfaaf));border-radius:5px}
+.fgf-stage .fgf-block.visual-glow{border:1px solid var(--fgf-block-border,var(--fgf-theme-accent,#8dfaaf));box-shadow:0 0 20px color-mix(in srgb,var(--fgf-theme-accent,#8dfaaf) 30%,transparent);border-radius:12px}
+.fgf-stage .fgf-block.visual-soft{background:var(--fgf-block-surface,var(--fgf-information-surface,#183028));border:0;border-radius:24px;box-shadow:0 6px 26px #0003}
+
+/* Alpha.24 Evidence & Media Studio: readable source deck and independent inspection surface. */
+.proof-source-filmstrip{max-height:8.5cqw;gap:.5cqw}
+.proof-source-filmstrip .proof-source-tab{display:flex;align-items:center;flex-wrap:wrap;gap:.3cqw;min-width:24%;max-width:42%;flex:0 0 28%}
+.proof-source-filmstrip .proof-thumb{width:3.4cqw;height:3.1cqw;border-radius:.3cqw;object-fit:cover;border:1px solid #49765c;flex:none}
+.proof-source-filmstrip .proof-source-tab span{width:100%}
+.proof-media-tools{display:flex;gap:.55cqw;align-items:center;flex-wrap:wrap;padding:.45cqw .7cqw;background:#0f271e;border-top:1px solid #305743;color:#d1f7e0;flex:0 0 auto;font-size:clamp(10px,.85cqw,15px)}
+.proof-media-tools label{display:flex;align-items:center;gap:.3cqw}
+.proof-media-tools input{width:6em;max-width:100%;background:#0a1e17;border:1px solid #5e9872;color:#e2ffe8;border-radius:5px;padding:3px 5px;font-size:inherit}
+.proof-media-tools button{border:1px solid #5e9872;border-radius:5px;padding:3px 6px;background:#17432f;color:#e0ffea;font-size:inherit;cursor:pointer}
+.stage-broadcast .proof-media-tools{padding:.15cqw;font-size:clamp(8px,.72cqw,12px)}
+.fgf-media-overlay{position:fixed;z-index:100000;inset:0;background:#030a08f8;color:#e5ffee;display:flex;flex-direction:column;gap:8px;padding:clamp(8px,1.5vw,22px);font-family:system-ui,sans-serif}
+.fgf-media-overlay header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#10241d;border:1px solid #3d7956;border-radius:10px;padding:10px 16px;min-height:58px}
+.fgf-media-overlay header strong{flex:1;min-width:140px;overflow-wrap:anywhere}
+.fgf-media-overlay a,.fgf-media-overlay button{background:#1b4a33;color:#e3ffee;border:1px solid #79bb90;border-radius:8px;padding:9px 13px;text-decoration:none;cursor:pointer}
+.fgf-media-overlay-body{display:flex;flex:1;min-height:0;min-width:0;background:#101c19;border:1px solid #315b44;border-radius:9px;overflow:auto}
+.fgf-media-overlay-body iframe,.fgf-media-overlay-body video{width:100%;height:100%;border:0;min-height:0;flex:1}
+.fgf-media-overlay-body img{width:100%;height:100%;min-height:0;object-fit:contain}
+.fgf-media-overlay small{color:#c3d6c9;text-align:center;font-size:12px}
+.stage-broadcast .proof-source-filmstrip{max-height:4.5cqw}
+
+/* Alpha.26 public-facing broadcast scene cards, responsive at stage aspect ratios. */
+.broadcast-scene{position:absolute;inset:0;z-index:1;display:flex;flex-direction:column;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 60% 20%,#173b30,#071713 70%);color:#e7f9ec;padding:2.5cqw 4cqw}
+.broadcast-scene-top,.broadcast-scene-foot{display:flex;gap:1cqw;justify-content:space-between;align-items:center;font-size:1.15cqw;letter-spacing:.09em;color:#bddec8;flex-shrink:0}
+.broadcast-scene-top strong{font-size:1.4cqw;color:#a2f4bd}.broadcast-scene-foot{border-top:1px solid #3c785c;padding-top:1cqw;color:#a1bfae}
+.broadcast-scene-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;overflow:auto;scrollbar-width:thin;text-align:center}
+.broadcast-scene-label{color:#92efb5;font-size:1.45cqw;letter-spacing:.22em;font-weight:800}
+.broadcast-scene-main h1{font-size:4.3cqw;line-height:1.08;margin:.45cqw 0;max-width:90%;overflow-wrap:anywhere}
+.broadcast-scene-subtitle{font-size:1.7cqw;max-width:75%;color:#d3ebdc;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.broadcast-countdown{font-variant-numeric:tabular-nums;font-size:9cqw;font-weight:900;letter-spacing:.09em;color:#b5ffd1;text-shadow:0 0 2.6cqw #15dc80}
+.broadcast-countdown.clock-finished{color:#ffd89d}.broadcast-clock-actions{display:flex;gap:1cqw;justify-content:center;flex-wrap:wrap}
+.broadcast-clock-actions button{padding:.75cqw 1.5cqw;background:#1e4b34;border:1px solid #7beca3;color:#edfff2;border-radius:.5cqw;font-size:1.3cqw;cursor:pointer}
+.broadcast-clock-actions button:disabled{opacity:.45}.broadcast-clock-help,.broadcast-cue-disclaimer{color:#a9c5b3;font-size:1.1cqw}
+.broadcast-ad-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);width:90%;max-height:66%;min-height:0;gap:2cqw;align-items:center}
+.broadcast-ad-grid.placement-left .broadcast-artwork{grid-column:2;grid-row:1}.broadcast-ad-grid.placement-left .broadcast-ad-copy{grid-column:1;grid-row:1}
+.broadcast-ad-grid.placement-footer{display:flex;flex-direction:column}.broadcast-ad-grid.placement-footer .broadcast-artwork{max-height:42%}
+.broadcast-artwork{height:100%;min-height:0;display:grid;place-items:center;overflow:hidden;border:1px solid #4c8c67;border-radius:1cqw;background:#143025}
+.broadcast-ad-image{max-height:100%;max-width:100%;object-fit:contain}.broadcast-image-empty{color:#a0c0ab;padding:2cqw;font-size:1.4cqw}
+.broadcast-ad-copy{display:flex;flex-direction:column;align-items:center;gap:1cqw;min-width:0}.broadcast-ad-copy strong{color:#ffd99d;font-size:2.3cqw;overflow-wrap:anywhere}.broadcast-ad-copy p{font-size:1.3cqw}
+.broadcast-qr{display:flex;flex-direction:column;align-items:center;gap:.65cqw}.broadcast-qr-image{width:9cqw;height:9cqw;max-width:100%;object-fit:contain;background:#fff;border-radius:.4cqw}.broadcast-qr-empty{display:grid;place-items:center;width:10cqw;height:8cqw;border:2px dashed #719a7b;border-radius:.6cqw;color:#b6c9bc;font-size:1.2cqw}
+.broadcast-qr-link{color:#a4ffe0;font-size:1.1cqw;overflow-wrap:anywhere}.broadcast-roll-icon{font-size:7cqw;color:#a2ffd2}.broadcast-thanks-detail{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:2cqw;width:80%;align-items:center}
+.broadcast-thanks-credits{font-size:1.55cqw;line-height:1.6;white-space:pre-wrap;text-align:left;max-height:22cqw;overflow:auto}
+@media(max-width:750px){.broadcast-scene{padding:2cqw}.broadcast-scene-main h1{font-size:4.8cqw}.broadcast-ad-grid{width:96%}.broadcast-thanks-detail{width:98%}}
+</style></head><body><main id="public-root" class="public-app" aria-label="Field Guide presentation"></main><script id="fgf-public-data" type="application/json">{"mode":"web","project":{"schema":"FGF/0.1","obsSafe":{"left":31,"top":11,"right":2,"bottom":44},"showName":"3D Changes Perspectives","episodeTitle":"Rant and Ramble: Slopsearch, AI papers to proove AI code is bad","showTag":"#3DCP","epTag":"#EP98","shortTag":"#Coding","theme":{"palette":"mint","gradient":"radial","custom":{},"backgroundData":"","imageOpacity":22},"broadcast":{"countdownSeconds":300,"countdownTitle":"STARTING SOON","countdownNote":"The show will begin shortly.","sponsorName":"SPONSOR / PARTNER","adTitle":"A WORD FROM OUR PARTNERS","adText":"The Field Guide is temporarily on hold. Your page is preserved.","adImage":"","qrImage":"","qrUrl":"","adPlacement":"right","introTitle":"SHOW INTRO","introNote":"Roll-in cue — use OBS for the actual video.","outroTitle":"SHOW OUTRO","outroNote":"Roll-out cue — use OBS for the actual video.","thanksTitle":"THANK YOU FOR WATCHING","thanksText":"Explore the public episode Field Guide and its original sources.","credits":"Thanks to our partners, sponsors and everyone who joined the conversation."},"pages":[{"id":"pmw4ly9q5s28qvu","title":"Rant and Ramble: Slopsearch, AI papers to proove AI code is bad","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"hero","tag":"IMPORTED SWAR / EPISODE COMPANION","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Is AI Coding bad or Is AI Coding going to become bad?","body":"Webscrapping AI papers to prove points that doesn't align with what's said. Slopsearch.","proofTitle":"intro","url":"","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"Oh, no! Slopsearch is on the rise!","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5kl33iy","title":"DeOranized","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"sponsor","tag":"SOURCE LINE 103 / THANK SPONSOR","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"I just want to point out this is DeOrangized Media. They a ton of content and videos on Stacks and Bitcoin among other token topics!","body":"","proofTitle":"DeOranized YT Channel","url":"https://www.youtube.com/@DeOrganized","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Opinion / commentary","wideHeight":24,"summaryHeight":19,"split":55,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Partner","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5qfddue","title":"Beyond the Block","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"sponsor","tag":"SOURCE LINE 117 / THANK SPONSOR","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"I just want to point out this is how you can find beyond the block to discover more of what they have to offer!","body":"","proofTitle":"beyondtheblockmedia.com","url":"https://beyondtheblockmedia.com/","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Opinion / commentary","wideHeight":24,"summaryHeight":19,"split":50,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4mhkxipqaoz7","title":"CATCH UP DEETS","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"reader","tag":"SWAR · FIELD GUIDE","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Friend-of-Friend","body":"- BigHelmGuy: \"My Sister's Brother's Best-Friend's BoyFriend!\"                                                                                                                               \n                                    - Girly: \"Wait, what does that have to do with us?\"                                                                                                                               \n                                   - BigHelmGuy: \"Absolutely, Nothing\"","proofTitle":"CUD","url":"","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"CUD","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5e9bhyz","title":"Bloeys","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"source","tag":"SOURCE LINE 157 / CATCH UP DEETS","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Not one example is actually used and generalized statements are only used. Things like and because of how things work, are the reasoning. To some degree they could be correct and at the same time, it feels more like they are trying to say something is happening that isn't.","body":"","proofTitle":"bloeys.com","url":"https://bloeys.com/blog/the-problems-of-ai-coding/","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5m75s9a","title":"Baires Dev","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"split","tag":"SOURCE LINE 169 / CATCH UP DEETS","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"This page when I tried to initially load it had a bunch of stuff automatcally reduce the reading size and the amount of space given to the article was less then 25%. This is a bad sign of template coding. That's when common off the shelf stuff is used to make something. Like there's nothing wrong with this but to be honest, it's what a ton of online do it yourself websites offer and many people whom pay for overseas coding only gets this type of code.","body":"","proofTitle":"bairesdev.com","url":"https://www.bairesdev.com/blog/ai-coding-mistakes/","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":55,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Example","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5j74zly","title":"MIT News","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"split","tag":"SOURCE LINE 190 / CATCH UP DEETS","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Here is an article from MIT, the college. This article tries to do like many other articles and tries to reduce code proofing to as few points as possible. The main thing I get from this is none of it makes sense. Like in individual paragraphs, sure that makes sense but in context as the whole article, no.","body":"","proofTitle":"news.mit.edu","url":"https://news.mit.edu/2025/can-ai-really-code-study-maps-roadblocks-to-autonomous-software-engineering-0716","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":60,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Primary","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5gplo9p","title":"Challenges and Paths Towards AI for Software Engineering","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"source","tag":"SOURCE LINE 202 / CATCH UP DEETS","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Here's that paper, and I'll be honest, not at all what I was expecting. I noticed that MIT article looked AI generated but...","body":"Sounds promising, ends up being only hopeful","proofTitle":"arxiv.org","url":"https://arxiv.org/pdf/2503.22625","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":50,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5n0yt77","title":"Stackoverflow Surveys","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"split","tag":"SOURCE LINE 222 / Thats when I started asking questions sticker","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Stackoverflow where people go to ask for help with their code isn't the survey I'd be trusting for finding out what developers think. That's where learners go, devs go to a repo not a bulletin board. ","body":"This is probably where many of these slop articles are getting their data.","proofTitle":"survey.stackoverflow.co","url":"https://survey.stackoverflow.co/2025/ai","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":60,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Primary Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5q8o18c","title":"Article or AD?","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"qa","tag":"SOURCE LINE 235 / Thats when I started asking questions sticker","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"I'm not saying antohrpic deosn't acutally do these tests but they are probably on their engerneers, people actually coding AI. However, this article from them, seems and looks AI generated.","body":"See what I did there, looks AI Generated since that's how these slop articles look at AI code and AI assisted code, 'well it looks right' and so therefore it must be. ","proofTitle":"anthropic.com","url":"https://www.anthropic.com/research/AI-assistance-coding-skills","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":50,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4mujxewqfpg0","title":"Paper Roundhouse","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"blog","tag":"SWAR · FIELD GUIDE","blogProofMode":"side","blogTextWidth":70,"routeRole":"standard","routePrompt":"","lede":"What ends up being a paper that links to a bunch of other papers, here are the papers linked.","body":"","proofTitle":"","url":"https://arxiv.org/html/2605.23135v1","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4n7spnleo19","type":"citation","title":"Impact of AI Coding Assistants on Software Engineering","text":"it's a longitudinal study...which means...none of their studies are original and they are just reviewing papers of other studies.","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}},{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4nir88iolec","type":"citation","title":"Evaluating the Code Quality of AI-Assisted Code","text":"Basically they looked at other papers and proposed some way of having quility metrics","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}},{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4nkhe9d50fl","type":"citation","title":"Neurophysiological Paradox of AI-Induced Frustration","text":"\"Trying to find the harm of using AI to code but doesn't really use this same study against people spending years of their life to code the same thing and what type of strain actually doing the work does to someone.","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}},{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4nm4rbs70pv","type":"citation","title":"Increasing Technical Debt","text":"So much of this paper is speculation based on looking at repos not actually dealing with the teams and companies and coders doing this work.","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}},{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4not4denbp3","type":"citation","title":"Use and Impact of an AI Code Assistant on Developer Productivity","text":"However, none of the proofs for this paper was linked and we have even shown a couple of the linked papers here already.","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}}],"links":[],"sources":[{"title":"2nd","url":"https://arxiv.org/html/2304.10778v2","note":"","role":"Reference","claim":"","limits":"","verification":"unreviewed","viewer":"link","cue":{"pdfPage":1,"startSeconds":0,"fit":"contain"}},{"title":"3rd","url":"https://www.mdpi.com/2076-3425/15/6/565","note":"","role":"Reference","claim":"","limits":"","verification":"unreviewed","viewer":"link","cue":{"pdfPage":1,"startSeconds":0,"fit":"contain"}},{"title":"4th","url":"https://arxiv.org/html/2510.10165v3","note":"","role":"Reference","claim":"","limits":"","verification":"unreviewed","viewer":"link","cue":{"pdfPage":1,"startSeconds":0,"fit":"contain"}},{"title":"5th","url":"https://arxiv.org/html/2412.06603v2","note":"","role":"Reference","claim":"","limits":"","verification":"unreviewed","viewer":"link","cue":{"pdfPage":1,"startSeconds":0,"fit":"contain"}}],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5q0956k","title":"A Digital Library Resource","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"document","tag":"SOURCE LINE 322 / GO TO 2.1 and show this yet abother paper of paper","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Here is a digital library explaining about the AI found in their database and how to approach it when using it as reference for your paper!","body":"Golly Ge, No way!","proofTitle":"dl.acm.org","url":"https://dl.acm.org/generative-ai/summarizations","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4nwhikjfcnq","type":"citation","title":"Digital Library [ACM]","text":"Their AI Summerizations","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}}],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q536115l","title":"Back to where we started?","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"document","tag":"SOURCE LINE 333 / GO TO 2.1 and show this yet abother paper of paper","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"This is an actual linked resource of the paper this resource links to.","body":"No, you read that correctly. This is a link page to return to the article it was linked in. It is it's own proof!","proofTitle":"zenodo.org","url":"https://zenodo.org/records/18821767","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4nzv85hlpar","type":"citation","title":"Actual Linked Paper Proof of Paper ","text":"This is just going to link us back to the paper but you gotta see this!","detail":"","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}}],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4o0xe9l37gqh","title":"AI Propaganda VS AI Code","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"hero","tag":"SWAR · FIELD GUIDE","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"This does show there is some colleges at work already trying to discredit all AI coded work even though many of these are obviously AI generated, and in some cases even on possibly AI coded websites.                                                                                            _____                                                                                                   _____                                                            _____                                                                                                   _____","body":"Odd that you want to discredit the thing you are using.","proofTitle":"","url":"","viewer":"auto","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":42,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true},{"id":"pmw4ly9q5wih08z","title":"That's all folks!","theme":{"palette":"inherit","gradient":"inherit","backgroundMode":"inherit","backgroundData":""},"themeAccentOverride":false,"template":"reader","tag":"AFTER SHOW / PARTNERS AND SPONSORS","blogProofMode":"side","blogTextWidth":65,"routeRole":"standard","routePrompt":"","lede":"Thank you everyone for showing up and joining in! Please visit Shieldfolio for your ","body":"","proofTitle":"Original source / documentation","url":"https://shieldfolio.com/","viewer":"link","sourceCue":{"pdfPage":1,"startSeconds":0,"fit":"contain"},"sourceDeck":"tabs","status":"Source identified","wideHeight":24,"summaryHeight":19,"split":65,"separator":"glow","gridLayout":{"enabled":false,"kind":"","cells":{}},"accent":"#8dfaaf","paint":{},"sourceNote":"","sourceRole":"Reference","sourceClaim":"","sourceLimits":"","sourceVerification":"unreviewed","activeSource":0,"blocks":[{"layoutGroup":"","layoutSubgroup":"","layoutColumns":2,"layoutSubColumns":2,"layoutSpan":1,"layoutOverflow":"auto","id":"bmw4o891602viv","type":"citation","title":"Shieldfolio.com","text":"Use Code BITCOINLIVE20 for 20% off today!","detail":"SPONSOR","tone":"mint","size":"regular","region":"information","sourceIndex":0,"page":0,"url":"","imageData":"","color":"","opacity":20,"stylePreset":"inherit","paint":{}}],"links":[],"sources":[],"credits":"","mediaData":"","mediaLink":"","mediaPlacement":"proof","approved":true}]}}</script><script>/* FGF stage runtime: intentionally independent of the private editor and SWAR input. */
+(function(){'use strict';
+ const E = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const plain=s=>String(s??'').replace(/[\u0000-\u001f\u007f]/g,'').slice(0,6000);
+ const url = v=>{try{const t=String(v||'').trim();if(!/^https?:\/\//i.test(t))return '';const u=new URL(t); if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return ''; if(/^(localhost|.*\.local|.*\.internal|127(?:\.\d+){3}|0\.0\.0\.0|10(?:\.\d+){3}|192\.168(?:\.\d+){2}|169\.254(?:\.\d+){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d+){2}|\[?::1\]?)$/i.test(u.hostname))return '';return u.href.slice(0,3000)}catch{return ''}};
+ /* One source decision shared by the editor preview and both exported players.
+    This does not circumvent remote iframe policy; known blocking hosts use link cards. */
+ /* Alpha.24: only bounded, public-friendly viewing cues. Original URLs are never modified in saved projects. */
+ function mediaCue(raw){const d=raw&&typeof raw==='object'?raw:{};const integer=(v,min,max,def)=>{const n=Number(v);return v===''||v===null||!Number.isFinite(n)?def:Math.max(min,Math.min(max,Math.floor(n)))};return {pdfPage:integer(d.pdfPage,1,9999,1),startSeconds:integer(d.startSeconds,0,86400,0),fit:d.fit==='cover'?'cover':'contain'};}
+ const sourceDeckModes=new Set(['tabs','filmstrip']);
+ function sourcePlan(raw,requested,cueRaw){
+  const cue=mediaCue(cueRaw);
+  const original=url(raw), mode=['auto','embed','link','trusted'].includes(requested)?requested:'auto';
+  if(!original)return {kind:'none',original:'',src:'',label:'No source',note:'Attach a public URL.'};
+  let u;try{u=new URL(original)}catch{return {kind:'none',original:'',src:'',label:'Invalid source',note:'Check URL.'}};
+  const h=u.hostname.toLowerCase(), path=u.pathname;let src=original,kind='iframe',label='Website viewer',note='Site controls whether it can be framed.',sandbox='strict';
+  if(mode==='link')return {kind:'link',original,src:'',label:'Link-only',note:'The original remains available in a new tab.',sandbox};
+  const vid=/^[A-Za-z0-9_-]{11}$/;
+  if(h==='youtu.be'||h==='youtube.com'||h==='www.youtube.com'||h==='m.youtube.com'||h==='youtube-nocookie.com'||h==='www.youtube-nocookie.com'){
+   let id=h==='youtu.be'?path.split('/')[1]:path.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1]||u.searchParams.get('v');
+   if(id&&vid.test(id)){
+    src='https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1';
+    const start=u.searchParams.get('t')||u.searchParams.get('start');if(cue.startSeconds)src+='&start='+cue.startSeconds;else if(start&&/^\d{1,6}$/.test(start))src+='&start='+start;
+    kind='iframe';label='YouTube embedded player';sandbox='media';note='Player uses the official embed endpoint. file:// can lack the Referrer YouTube requires; try the optional local preview server.';
+   }else{kind='link';label='YouTube channel / page';note='Only individual video URLs are converted to players; open the original.'}
+  }else if(h==='vimeo.com'||h==='www.vimeo.com'||h==='player.vimeo.com'){
+   let match=path.match(/\/(?:video\/)?(\d{5,15})(?:$|\/)/);if(match){src='https://player.vimeo.com/video/'+match[1];label='Vimeo embedded player';sandbox='media';note='Video playback still depends on publisher privacy settings.'}else{kind='link';note='This Vimeo page has no direct player identifier.'}
+  }else if(h==='github.com'||h==='www.github.com'||h==='gist.github.com'||h==='gitlab.com'||h==='www.gitlab.com'){
+   kind='link';label='Code / repository source';note='This code-hosting page generally blocks third-party frames. Use Open Original; no browser permission fixes site policy.';
+  }else if(h==='reddit.com'||h==='www.reddit.com'||h==='old.reddit.com'||h==='x.com'||h==='twitter.com'||h==='www.twitter.com'||h==='www.reddit.com'||h==='www.x.com'||h==='www.linkedin.com'||h==='linkedin.com'){
+   kind='link';label='Social source';note='This social page may block embedding or require login; open the original in a new tab.';
+  }else if(/\.(?:png|jpe?g|webp|gif|svg)(?:$)/i.test(path)){
+   kind='image';label='Direct image';note='Image shown directly. Images can still fail if a server blocks hotlinking.';
+  }else if(/\.(?:mp4|webm|ogg)(?:$)/i.test(path)){
+   kind='video';label='Direct media';note='Video shown in native controls; hosting and format support vary.';
+  }else if(/\.pdf$/i.test(path)||(/^(?:arxiv\.org|export\.arxiv\.org)$/.test(h)&&path.startsWith('/pdf/'))){
+   kind='iframe';label='PDF document';sandbox='pdf';src=original.split('#')[0]+'#page='+cue.pdfPage;note='Browser PDF viewer: selected starting page. Use Open Original if the document refuses embedding.';
+  }else if(h==='drive.google.com'){
+   const m=path.match(/^\/file\/d\/([A-Za-z0-9_-]{12,})\/view\/?$/);if(m){src='https://drive.google.com/file/d/'+m[1]+'/preview';label='Drive file preview';sandbox='media';note='Google Drive requires this file to have suitable sharing permissions.'}
+  }else if(h==='docs.google.com'){
+   const m=path.match(/^\/(document|spreadsheets|presentation)\/d\/([A-Za-z0-9_-]{12,})\//);if(m){src='https://docs.google.com/'+m[1]+'/d/'+m[2]+'/'+(m[1]==='presentation'?'embed':'preview');label='Google document preview';sandbox='media';note='This document must be publicly viewable to render.'}
+  }
+  if(mode==='trusted'&&kind==='iframe')sandbox='none';
+  return {kind,original,src,label,note,sandbox};
+ }
+ /* Alpha.26: audience-safe scene definitions. No private script, local paths or host credentials. */
+ const broadcastScenes=['web','broadcast','ad','start','intro','outro','thanks'];
+ function safeBroadcast(raw){
+  const b=raw&&typeof raw==='object'?raw:{};
+  const short=(key,limit,def='')=>plain(b[key]===undefined?def:b[key]).slice(0,limit);
+  const sec=Math.round(Number(b.countdownSeconds));
+  return {countdownSeconds:Number.isFinite(sec)?Math.max(5,Math.min(7200,sec)):300,
+   countdownTitle:short('countdownTitle',110,'STARTING SOON'),countdownNote:short('countdownNote',300,'The show will begin shortly.'),
+   sponsorName:short('sponsorName',100,'SPONSOR / PARTNER'),adTitle:short('adTitle',110,'A WORD FROM OUR PARTNERS'),adText:short('adText',750,'The Field Guide is temporarily on hold. Your page is preserved.'),
+   adImage:imageUrl(b.adImage),qrImage:imageUrl(b.qrImage),qrUrl:url(b.qrUrl),
+   adPlacement:['left','right','footer'].includes(b.adPlacement)?b.adPlacement:'right',
+   introTitle:short('introTitle',110,'SHOW INTRO'),introNote:short('introNote',450,'Roll-in cue — use OBS for the actual video.'),
+   outroTitle:short('outroTitle',110,'SHOW OUTRO'),outroNote:short('outroNote',450,'Roll-out cue — use OBS for the actual video.'),
+   thanksTitle:short('thanksTitle',110,'THANK YOU FOR WATCHING'),thanksText:short('thanksText',900,'Explore the public episode Field Guide and its original sources.'),
+   credits:String(b.credits===undefined?'Thanks to our partners, sponsors and everyone who joined the conversation.':b.credits).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,'').slice(0,2500)};
+ }
+ function broadcastMarkup(project,idx,scene){
+  const b=safeBroadcast(project.broadcast),n=(project.pages||[]).length,episode=plain(project.episodeTitle||'Field Guide');
+  const img=b.adImage?`<img class="broadcast-ad-image" src="${E(b.adImage)}" alt="Public sponsor artwork">`:'<div class="broadcast-image-empty">Place sponsor artwork here in Broadcast Studio</div>';
+  const qr=b.qrImage?`<img class="broadcast-qr-image" src="${E(b.qrImage)}" alt="Public show QR image">`:'<span class="broadcast-qr-empty">QR / PUBLIC LINK</span>';
+  const qrMarkup=`<div class="broadcast-qr"><div>${b.qrUrl?`<a href="${E(b.qrUrl)}" target="_blank" rel="noopener noreferrer">${qr}</a>`:qr}</div>${b.qrUrl?`<a class="broadcast-qr-link" href="${E(b.qrUrl)}" target="_blank" rel="noopener noreferrer">Open public link ↗</a>`:''}</div>`;
+  const stamp=`<span>${E(plain(project.showName||'3DCP'))} · ${E(cleanTag(project.epTag||''))} · ${idx+1}/${n}</span>`;
+  let label='',hero='',subtitle='',extra='',mode=scene;
+  if(scene==='start'){
+   label='PRE-SHOW / SYNC';hero=b.countdownTitle;subtitle=b.countdownNote;
+   extra=`<div class="broadcast-countdown" aria-live="off" data-broadcast-clock>--:--</div><div class="broadcast-clock-actions"><button type="button" data-broadcast-action="start">▶ Start</button><button type="button" data-broadcast-action="pause">Ⅱ Pause</button><button type="button" data-broadcast-action="reset">↺ Reset</button></div><small class="broadcast-clock-help">Manual countdown; remains local to this browser. Does not trigger OBS.</small>`;
+  } else if(scene==='ad'){
+   label='SPONSOR / FIELD GUIDE HOLD';hero=b.adTitle;subtitle=b.adText;
+   extra=`<div class="broadcast-ad-grid placement-${b.adPlacement}"><div class="broadcast-artwork">${img}</div><div class="broadcast-ad-copy"><strong>${E(b.sponsorName)}</strong><p>${E(episode)}</p>${qrMarkup}</div></div>`;
+  } else if(scene==='intro'||scene==='outro'){
+   label=scene==='intro'?'ROLL-IN CUE':'ROLL-OUT CUE';hero=scene==='intro'?b.introTitle:b.outroTitle;subtitle=scene==='intro'?b.introNote:b.outroNote;
+   extra=`<div class="broadcast-roll-icon">${scene==='intro'?'▶':'◼'}</div><p class="broadcast-cue-disclaimer">Scene card only. Start/stop the actual media through OBS or SBC.</p>`;
+  } else {
+   label='CREDITS / NOTHING AT END';hero=b.thanksTitle;subtitle=b.thanksText;
+   extra=`<div class="broadcast-thanks-detail"><div class="broadcast-thanks-credits">${E(b.credits)}</div>${qrMarkup}</div>`;
+  }
+  return `<section class="broadcast-scene broadcast-scene-${mode}" aria-label="${E(label)}"><header class="broadcast-scene-top"><strong>3D · FIELD GUIDE FORGE</strong>${stamp}</header><div class="broadcast-scene-main"><div class="broadcast-scene-label">${E(label)}</div><h1>${E(hero)}</h1><p class="broadcast-scene-subtitle">${E(subtitle)}</p>${extra}</div><footer class="broadcast-scene-foot"><span>${E(cleanTag(project.showTag||'#3DCP'))} · ${E(cleanTag(project.epTag||''))}</span><span>Return to the Field Guide without losing your chapter position</span></footer></section>`;
+ }
+ const broadcastTimers=new WeakMap();
+ function bindBroadcastScene(root,project,scene){
+  let state=broadcastTimers.get(root);
+  if(scene!=='start'){
+   if(state?.timer)clearInterval(state.timer);
+   broadcastTimers.delete(root);return;
+  }
+  const duration=safeBroadcast(project.broadcast).countdownSeconds*1000;
+  if(!state||state.duration!==duration){if(state?.timer)clearInterval(state.timer);state={duration,remaining:duration,running:false,at:0,timer:null};broadcastTimers.set(root,state)}
+  const display=()=>{
+   if(state.running){state.remaining=Math.max(0,state.remaining-(performance.now()-state.at));state.at=performance.now();if(!state.remaining){state.running=false;if(state.timer)clearInterval(state.timer);state.timer=null}}
+   const text=root.querySelector('[data-broadcast-clock]');if(text){const all=Math.ceil(state.remaining/1000),mm=Math.floor(all/60),ss=all%60;text.textContent=String(mm).padStart(2,'0')+':'+String(ss).padStart(2,'0');text.classList.toggle('clock-finished',!all)}
+   const start=root.querySelector('[data-broadcast-action="start"]');if(start)start.disabled=state.running;
+   const pause=root.querySelector('[data-broadcast-action="pause"]');if(pause)pause.disabled=!state.running;
+  };
+  for(const button of root.querySelectorAll('[data-broadcast-action]'))button.addEventListener('click',()=>{
+   const action=button.dataset.broadcastAction;
+   if(action==='start'&&!state.running){if(state.remaining<=0)state.remaining=duration;state.running=true;state.at=performance.now();state.timer=setInterval(display,200)}
+   if(action==='pause'&&state.running){display();state.running=false;if(state.timer)clearInterval(state.timer);state.timer=null}
+   if(action==='reset'){state.running=false;if(state.timer)clearInterval(state.timer);state.timer=null;state.remaining=duration}
+   display();
+  });
+  display();
+ }
+ /* Additional public sources belong to the page, never to the private SWAR map. */
+ const verificationStates=new Set(['unreviewed','identified','reviewed','corroborated','contested']);
+ const verifyState=v=>verificationStates.has(v)?v:'unreviewed';
+ const sourceItems=p=>{
+  const primary={title:plain(p.proofTitle||'Original source'),url:url(p.url),note:plain(p.sourceNote||''),role:plain(p.sourceRole||'Reference'),claim:plain(p.sourceClaim||''),limits:plain(p.sourceLimits||''),verification:verifyState(p.sourceVerification),viewer:p.viewer||'auto',cue:mediaCue(p.sourceCue)};
+  const other=(Array.isArray(p.sources)?p.sources:[]).slice(0,16).map(s=>({title:plain(s.title||'Additional source'),url:url(s.url),note:plain(s.note||''),role:plain(s.role||'Reference'),claim:plain(s.claim||''),limits:plain(s.limits||''),verification:verifyState(s.verification),viewer:s.viewer||'auto',cue:mediaCue(s.cue)}));
+  return [primary,...other].filter((s,i)=>i===0||s.url);
+ };
+ const imageUrl=v=>/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(String(v||''))?String(v):'';
+ const cleanTag=v=>{let t=String(v||'').replace(/[^A-Za-z0-9_#-]/g,'').replace(/^#+/,'');return t?'#'+t.slice(0,44):''};
+ const family={split:'split',proof:'split',source:'split',reader:'reader',longform:'reader',document:'reader',magazine:'reader',hero:'reader',focus:'info-focus',spotlight:'info-focus',sourcewall:'info-focus',research:'info-focus',compare:'compare',perspectives:'compare',interview:'compare',qa:'compare',cards:'cards',gallery:'cards',checklist:'cards',faq:'cards',timeline:'vertical',journey:'vertical',chapters:'vertical',break:'quote',quote:'quote',separator:'quote',credits:'credits',sponsor:'credits',thanks:'credits',countdown:'countdown',intro:'countdown',outro:'countdown'};
+ const separators=new Set(['line','double','dotted','dashed','glow','gold','cyan','magenta','notches','gradient','step','diamond','led','brackets','quiet','none']);
+ 
+ /* Alpha.6 public composer. Render only allowlisted block types and text fields. */
+ const blockTypes=new Set(['heading','paragraph','quote','fact','contrast','citation','image','divider','timeline','list','columns','callout','code','sourceindex','table','tilegrid','linklist','mediagrid','sticker','blogsection']);
+ const blockTones=new Set(['mint','gold','sky','purple','neutral']);
+ const blockSizes=new Set(['compact','regular','emphasis']);
+ function compositionBlocks(p){return (Array.isArray(p.blocks)?p.blocks:[]).slice(0,24).filter(b=>b&&blockTypes.has(b.type));}
+ const regions=new Set(['information','proof','wide','summary']);
+ /* Alpha.10: per-surface palette shared by editor preview and exported stage. */
+ const paintSlots=new Set(['canvas','information','proof','header','footer','title','text','intro','findings','sources','ledger','gallery','hero','prose','wide','summary']);
+ const paintLayers=new Set(['surface','text','border','accent']);
+ const hexColor=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v).toLowerCase():'';
+ const rgbaPaint=v=>{const c=hexColor(v?.hex);if(!c)return '';const a=Number(v?.alpha);const alpha=Number.isFinite(a)?Math.max(0,Math.min(100,Math.round(a))):100;return `rgba(${[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(',')},${alpha/100})`};
+ function paintVars(o){if(!o||typeof o!=='object')return '';return Object.entries(o).filter(([slot])=>paintSlots.has(slot)).map(([slot,styles])=>Object.entries(styles||{}).filter(([layer])=>paintLayers.has(layer)).map(([layer,v])=>{const c=rgbaPaint(v);return c?`--fgf-${slot}-${layer}:${c};`:''}).join('')).join('')}
+ function blockVars(b){const allowed=['surface','text','border','accent'];return allowed.map(k=>{const c=rgbaPaint(b?.paint?.[k]);return c?`--fgf-block-${k}:${c};`:''}).join('')}
+
+ /* Alpha.23 Theme Forge: an explicit public, allowlisted palette model.
+    Individual page.paint / block.paint values are applied AFTER inherited values. */
+ const themePalettes={
+  mint:{canvas:'#081310',panel:'#10211e',proof:'#101f1d',header:'#0a1d18',text:'#e2f3e7',accent:'#8dfaaf',border:'#3e6353'},
+  ember:{canvas:'#150e0c',panel:'#2b1b16',proof:'#231610',header:'#24140f',text:'#ffe9d5',accent:'#ffad74',border:'#9c6b49'},
+  cobalt:{canvas:'#07111c',panel:'#102638',proof:'#0b2032',header:'#071b2b',text:'#e1f2ff',accent:'#87ceff',border:'#3f769b'},
+  amethyst:{canvas:'#120c1a',panel:'#251a34',proof:'#21182d',header:'#1c142a',text:'#f3e7ff',accent:'#d5a2ff',border:'#8065a0'},
+  silver:{canvas:'#101419',panel:'#252d33',proof:'#1d262d',header:'#191f25',text:'#f0f5f8',accent:'#d6e3ed',border:'#728894'}
+ };
+ const colorKeys=Object.keys(themePalettes.mint);
+ const themeHex=v=>/^#[0-9a-f]{6}$/i.test(String(v||''))?String(v).toLowerCase():'';
+ const themeGradient=v=>['radial','diagonal','vertical','flat'].includes(v)?v:'radial';
+ const themePaletteName=v=>Object.hasOwn(themePalettes,String(v))?v:'mint';
+ function safeTheme(theme){const o=theme&&typeof theme==='object'?theme:{};const custom={};for(const k of colorKeys){const h=themeHex(o.custom?.[k]);if(h)custom[k]=h}return {palette:themePaletteName(o.palette),gradient:themeGradient(o.gradient),custom,backgroundData:imageUrl(o.backgroundData),imageOpacity:Math.max(0,Math.min(75,Math.round(Number(o.imageOpacity??22)||0)))}}
+ function safePageTheme(theme){const t=theme&&typeof theme==='object'?theme:{};return {palette:t.palette==='inherit'?'inherit':themePaletteName(t.palette||'mint'),gradient:t.gradient==='inherit'?'inherit':themeGradient(t.gradient||'radial'),backgroundMode:['inherit','none','local'].includes(t.backgroundMode)?t.backgroundMode:'inherit',backgroundData:imageUrl(t.backgroundData)}}
+ function effectiveTheme(project,p){const show=safeTheme(project.theme),override=p?.theme? safePageTheme(p.theme):{palette:'inherit',gradient:'inherit',backgroundMode:'inherit',backgroundData:''};const pname=override.palette==='inherit'?show.palette:override.palette;const colors={...themePalettes[pname]};if(pname===show.palette)for(const k of colorKeys){if(show.custom[k])colors[k]=show.custom[k]};const gradient=override.gradient==='inherit'?show.gradient:override.gradient;const image=override.backgroundMode==='none'?'':override.backgroundMode==='local'?override.backgroundData:show.backgroundData;const legacyAccent=themeHex(p?.accent);if(p?.themeAccentOverride||(legacyAccent&&legacyAccent!=='#8dfaaf'))colors.accent=legacyAccent||colors.accent;return {colors,gradient,image,imageOpacity:show.imageOpacity,palette:pname};}
+ function backgroundSurface(t){const c=t.colors,low=c.canvas,high=c.panel;
+  const overlay=t.gradient==='flat'?low:t.gradient==='vertical'?`linear-gradient(180deg,${high},${low})`:t.gradient==='diagonal'?`linear-gradient(135deg,${high},${low})`:`radial-gradient(circle at 70% 0%,${high},${low} 70%)`;
+  if(!t.image)return overlay;
+  const opacity=Math.max(0,Math.min(75,t.imageOpacity))/100;
+  const blend=`linear-gradient(rgba(0,0,0,${(1-opacity).toFixed(2)}),rgba(0,0,0,${(1-opacity).toFixed(2)}))`;
+  return `${blend},url("${t.image}") center/cover no-repeat`;
+ }
+ const stylePresets=new Set(['inherit','glass','outline','solid','glow','soft']);
+ const stylePreset=v=>stylePresets.has(v)?v:'inherit';
+
+ /* Clamp independent band sizes, reducing the second band if the center would drop below 52%. */
+ function regionHeights(p){
+  const bounded=(v,d)=>{const n=Number(v);return Number.isFinite(n)?Math.min(38,Math.max(10,Math.round(n))):d};
+  const wide=bounded(p?.wideHeight,24), summary=bounded(p?.summaryHeight,19);
+  const enabledWide=compositionBlocks(p||{}).some(b=>regionOf(b)==='wide');
+  const enabledSummary=compositionBlocks(p||{}).some(b=>regionOf(b)==='summary');
+  return {wide,summary:enabledWide&&enabledSummary?Math.min(summary,48-wide):summary};
+ }
+
+ const regionOf=b=>regions.has(b.region)?b.region:'information';
+ /* Alpha.22: public block composition stays declarative: no arbitrary CSS or HTML input. */
+ const layoutGroup=v=>/^[A-D]$/.test(String(v||''))?String(v):'';
+ const layoutSubgroup=v=>/^[1-4]$/.test(String(v||''))?String(v):'';
+ const layoutCount=v=>Math.max(1,Math.min(4,Math.round(Number(v)||1)));
+ const layoutSpan=v=>Math.max(1,Math.min(4,Math.round(Number(v)||1)));
+ const layoutOverflow=v=>['auto','visible','hidden'].includes(v)?v:'auto';
+ function composedRows(blocks,rendered){
+  const pieces=[];let k=0;
+  while(k<blocks.length){const group=layoutGroup(blocks[k].b.layoutGroup);
+   if(!group){pieces.push(rendered[k++]);continue;}
+   const cols=layoutCount(blocks[k].b.layoutColumns);
+   const members=[];
+   while(k<blocks.length&&layoutGroup(blocks[k].b.layoutGroup)===group){members.push({html:rendered[k],block:blocks[k].b});k++}
+   const inner=[];let j=0;
+   while(j<members.length){const sub=layoutSubgroup(members[j].block.layoutSubgroup);
+    const cards=[];const innerCols=sub?layoutCount(members[j].block.layoutSubColumns):cols;
+    if(sub){while(j<members.length&&layoutSubgroup(members[j].block.layoutSubgroup)===sub){cards.push(members[j++])}}
+    else cards.push(members[j++]);
+    const cells=cards.map(({html,block})=>`<div class="fgf-layout-cell" style="--fgf-cell-span:${Math.min(layoutSpan(block.layoutSpan),sub?innerCols:cols)};--fgf-cell-overflow:${layoutOverflow(block.layoutOverflow)}">${html}</div>`).join('');
+    inner.push(sub?`<div class="fgf-layout-subgrid" style="--fgf-layout-cols:${innerCols}">${cells}</div>`:cells);
+   }
+   pieces.push(`<div class="fgf-layout-section" data-layout-group="${group}" style="--fgf-layout-cols:${cols}" aria-label="Public content group ${group}">${inner.join('')}</div>`);
+  }
+  return pieces.join('');
+ }
+ function composerMarkup(p,sources,opt,region='information'){
+  const blocks=compositionBlocks(p).map((b,i)=>({b,i})).filter(x=>region==='all'||regionOf(x.b)===region);
+  if(!blocks.length)return '';
+  const safe=(v,n=1800)=>E(plain(v).slice(0,n));
+  const rendered=blocks.map(({b,i})=>{
+   const type=b.type,tone=blockTones.has(b.tone)?b.tone:'mint',size=blockSizes.has(b.size)?b.size:'regular';
+   const title=safe(b.title,160),txt=safe(b.text,2400),detail=safe(b.detail,1200);
+   const decor=opt?.editable?' composer-editable':'';
+   const custom=/^#[0-9a-f]{6}$/i.test(b.color||'')?b.color:'';
+   const alpha=Number.isFinite(Number(b.opacity))?Math.min(100,Math.max(0,Math.round(Number(b.opacity)))):20;
+   const rgba=custom?'rgba('+[1,3,5].map(n=>parseInt(custom.slice(n,n+2),16)).join(',')+','+(alpha/100)+')':'';
+   const inline=(custom?`--block-custom:${custom};--block-wash:${rgba};`:'')+blockVars(b);
+   const begin=`<div class="fgf-block fgf-block-${type} tone-${tone} block-${size} visual-${stylePreset(b.stylePreset)}${decor}" data-block-index="${i}"${inline?` style="${inline}"`:''}>`;
+   let content='';
+   if(type==='heading')content=`<h2>${title||txt||'Heading'}</h2>`;
+   else if(type==='paragraph')content=`<p>${txt||title||'Add public text'}</p>`;
+   else if(type==='quote')content=`<blockquote>${txt||'Quote pending public review'}</blockquote><small>${detail||'Attribution not provided'}</small>`;
+   else if(type==='fact'||type==='callout')content=`<strong>${title||'Key point'}</strong><p>${txt}</p>${detail?`<small>${detail}</small>`:''}`;
+   else if(type==='contrast')content=`<strong>${title||'Compare perspectives'}</strong><div class="block-two"><p>${txt}</p><p>${detail}</p></div>`;
+   else if(type==='columns')content=`${title?`<strong>${title}</strong>`:''}<div class="block-two"><p>${txt}</p><p>${detail}</p></div>`;
+   else if(type==='timeline')content=`<div class="block-timeline"><span>${title||'Milestone'}</span><p>${txt}</p>${detail?`<small>${detail}</small>`:''}</div>`;
+   else if(type==='list')content=`${title?`<strong>${title}</strong>`:''}<ul>${String(b.text||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,12).map(x=>`<li>${safe(x,240)}</li>`).join('')}</ul>`;
+   else if(type==='code')content=`${title?`<strong>${title}</strong>`:''}<pre><code>${txt}</code></pre>`;
+   else if(type==='divider')content=`<div class="block-rule"><span>${title}</span></div>`;
+   else if(type==='image'){
+    const src=imageUrl(b.imageData)||(/\.(?:png|jpe?g|webp|gif)(?:\?|$)/i.test(String(b.url||''))?url(b.url):'');
+    content=src?`<figure><img loading="lazy" src="${E(src)}" alt="${title||'Public illustration'}"><figcaption>${detail||title}</figcaption></figure>`:`<div class="block-image-empty">Image pending · choose a public PNG, JPEG or WebP in the editor</div>`;
+   }else if(type==='sticker'){
+    const emoji=Array.from(String(b.text||'⚡')).slice(0,5).join('');
+    content=`<div class="block-sticker-emoji" aria-label="Decorative sticker">${safe(emoji,16)}</div><div class="block-sticker-label">${title||'Sticker'}</div>`;
+   }else if(type==='blogsection'){
+    content=`<div class="block-blog-section"><div class="block-eyebrow">CHAPTER / FEATURE</div><h2>${title||'Article section'}</h2><p>${txt||'Write an audience-facing article section.'}</p>${detail?`<small>${detail}</small>`:''}</div>`;
+   }else if(type==='table'){
+    const rows=String(b.text||'').split(/\r?\n/).slice(0,13).filter(Boolean).map(l=>l.split('|').slice(0,5));
+    if(!rows.length)rows.push(['Field','Value'],['Source','Add data']);
+    content=`<strong>${title||'Data table'}</strong><div class="block-table-scroll"><table><thead><tr>${rows[0].map(v=>`<th>${safe(v.trim(),150)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>`<tr>${rows[0].map((_,j)=>`<td>${safe((r[j]||'').trim(),250)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+   }else if(type==='tilegrid'){
+    const items=String(b.text||'').split(/\r?\n/).filter(Boolean).slice(0,12);
+    content=`<strong>${title||'Grid of points'}</strong><div class="block-tile-grid">${items.map((l,i)=>{let x=l.split('|');return `<div class="block-tile"><span>${i+1}</span><b>${safe((x[0]||'Point').trim(),90)}</b><p>${safe((x[1]||'').trim(),200)}</p></div>`}).join('')}</div>`;
+   }else if(type==='linklist'){
+    const items=String(b.text||'').split(/\r?\n/).filter(Boolean).slice(0,16);
+    content=`<strong>${title||'Linked reading list'}</strong><ul class="block-link-list">${items.map(l=>{const [label,raw]=l.split('|');const href=url((raw||'').trim());return `<li>${href?`<a href="${E(href)}" target="_blank" rel="noopener noreferrer">${safe((label||href).trim(),140)} ↗</a>`:safe(label,140)}</li>`}).join('')}</ul>`;
+   }else if(type==='mediagrid'){
+    const items=String(b.text||'').split(/\r?\n/).filter(Boolean).slice(0,12);
+    content=`<strong>${title||'Image / GIF gallery'}</strong><div class="block-media-grid">${items.map(l=>{const [raw,caption,link]=l.split('|');const src=url((raw||'').trim());if(!src||!/\.(png|jpe?g|gif|webp)(?:[?#]|$)/i.test(src))return '';const dest=url((link||'').trim());const figure=`<figure><img loading="lazy" src="${E(src)}" alt="${safe((caption||'Illustration').trim(),100)}"><figcaption>${safe((caption||'').trim(),140)}</figcaption></figure>`;return dest?`<a href="${E(dest)}" target="_blank" rel="noopener noreferrer">${figure}</a>`:figure;}).join('')}</div>`;
+   }else if(type==='sourceindex'){
+    content=`<strong>${title||'Original sources'}</strong>${txt?`<p>${txt}</p>`:''}<ol class="block-source-index">${sources.filter(s=>s.url).slice(0,16).map((s,j)=>`<li><span>${j+1}. ${safe(s.role||'Reference',50)} · ${safe(s.title,100)}</span><a href="${E(s.url)}" target="_blank" rel="noopener noreferrer">Open original ↗</a></li>`).join('')}</ol>`;
+   }else if(type==='citation'){
+    const n=Number(b.sourceIndex),source=Number.isInteger(n)&&n>=0&&n<sources.length?sources[n]:null;
+    let href=source?.url||'';const pg=Math.trunc(Number(b.page)||0);if(href&&pg>0&&pg<=9999&&/\.pdf(?:$|[?#])/i.test(href)){href=href.split('#')[0]+'#page='+pg;}
+    content=`<strong>${title||'Source citation'}</strong><p>${txt||'Add a public citation description'}</p><small>${detail||'No page or passage specified'}${pg>0?' · PDF p. '+pg:''}${source?' · '+safe(source.title,100):''}</small>${href?`<a class="block-cite-link" href="${E(href)}" target="_blank" rel="noopener noreferrer">Open cited original ↗</a>`:'<span class="block-cite-missing">Select an evidence source to link this citation</span>'}`;
+   }
+   return begin+content+'</div>';
+  });
+  return '<section class="fgf-composer fgf-composer-region-'+region+'" aria-label="Public '+region+' content">'+composedRows(blocks,rendered)+'</section>';
+ }
+
+ /* Alpha.11 — optional per-page, deterministic six-by-four cell composition. */
+ const gridLayouts=new Set(['triad','quad','mosaic','flow','technical','gallerywall','ledger']);
+ const gridSlots=['intro','proof','findings','sources','ledger','gallery'];
+ const gridNames={intro:'Explanation',proof:'Evidence viewer',findings:'Research findings',sources:'Source links',ledger:'Data ledger',gallery:'Media gallery'};
+ const layoutCells={
+  triad:{intro:[1,1,2,4],proof:[3,1,2,4],findings:[5,1,2,4]},
+  quad:{intro:[1,1,3,2],proof:[4,1,3,2],findings:[1,3,3,2],sources:[4,3,3,2]},
+  mosaic:{intro:[1,1,2,4],proof:[3,1,4,2],findings:[3,3,2,2],sources:[5,3,2,2]},
+  flow:{intro:[1,1,2,2],findings:[3,1,2,2],sources:[5,1,2,2],proof:[1,3,6,2]},
+  technical:{intro:[1,1,2,2],ledger:[3,1,4,2],proof:[1,3,4,2],findings:[5,3,2,2]},
+  gallerywall:{intro:[1,1,3,2],gallery:[4,1,3,4],proof:[1,3,3,2]},
+  ledger:{intro:[1,1,3,2],proof:[4,1,3,2],ledger:[1,3,6,2]}
+ };
+ const gridClamp=(v,min,max,def)=>{const n=Number(v);return Number.isFinite(n)?Math.min(max,Math.max(min,Math.round(n))):def};
+ function gridDefaults(kind){return Object.fromEntries(Object.entries(layoutCells[kind]||{}).map(([id,a])=>[id,{col:a[0],row:a[1],w:a[2],h:a[3],overflow:'auto',align:'start'}]));}
+ function gridForPage(p,kind){
+  if(!gridLayouts.has(kind))return {enabled:false,cells:{}};
+  const defaults=gridDefaults(kind),saved=p?.gridLayout,enabled=!!saved?.enabled&&saved.kind===kind;
+  if(!enabled)return {enabled:false,cells:defaults};
+  const cells={};for(const [id,base] of Object.entries(defaults)){
+   const o=saved.cells?.[id]||{};
+   const col=gridClamp(o.col,1,id==='proof'?5:6,base.col),row=gridClamp(o.row,1,id==='proof'?3:4,base.row);
+   const w=gridClamp(o.w,id==='proof'?2:1,7-col,base.w),h=gridClamp(o.h,id==='proof'?2:1,5-row,base.h);
+   const overflow=['auto','hidden','visible'].includes(o.overflow)?o.overflow:'auto';
+   const align=['start','center','end'].includes(o.align)?o.align:'start';
+   cells[id]={col,row,w,h,overflow,align};
+  }
+  return {enabled:true,cells};
+ }
+ function gridDecorate(html,p,kind,opt){
+  const grid=gridForPage(p,kind);if(!grid.enabled)return html;
+  const classes={intro:'feature-intro',proof:'stage-proof',findings:'feature-findings',sources:'feature-sources',ledger:'feature-ledger',gallery:'feature-gallery'};
+  return html.replace(/<(article|aside|section)\b([^>]*\bclass="([^"]+)"[^>]*)>/g,(whole,tag,attrs,cls)=>{
+   const id=Object.keys(classes).find(k=>cls.split(/\s+/).includes(classes[k]));
+   const c=grid.cells[id];if(!c)return whole;
+   const style=`grid-column:${c.col}/span ${c.w}!important;grid-row:${c.row}/span ${c.h}!important;overflow:${c.overflow};text-align:${c.align};`;
+   const handle=opt?.editable?`<button type="button" class="fgf-cell-handle" data-grid-handle="${id}" draggable="true" aria-label="Edit or drag ${gridNames[id]} cell" title="Click for cell settings • drag onto another cell to swap • arrow keys move, Shift+arrow resizes">▦ <span>${E(gridNames[id])}</span></button>`:'';
+   return `<${tag}${attrs} data-grid-cell="${id}" style="${style}">${handle}`;
+  });
+ }
+
+ const flowKinds=new Set(['answer','followup','evidence','counterpoint','related','return','branch','ending']);
+ const routeRoles=new Set(['standard','decision','interview','ending','return']);
+ function publicLinks(project,page){
+  const pages=Array.isArray(project.pages)?project.pages:[];
+  const ids=new Map(pages.map((p,i)=>[String(p.id||''),i]));
+  return (Array.isArray(page.links)?page.links:[]).slice(0,8).flatMap(link=>{
+   if(!link||!flowKinds.has(link.kind))return [];
+   const dest=ids.get(String(link.to||''));if(dest===undefined||pages[dest]===page)return [];
+   const label=plain(link.label||pages[dest].title||'Related chapter').slice(0,90);
+   return [{to:dest,kind:link.kind,label,condition:plain(link.condition||'').slice(0,120)}];
+  });
+ }
+ function flowMarkup(project,page,scene,opt){
+  if(!['web','broadcast'].includes(scene))return '';
+  const links=publicLinks(project,page),role=routeRoles.has(page.routeRole)?page.routeRole:'standard';
+  if(!links.length && role!=='ending')return '';
+  const kind={answer:'Answer',followup:'Follow-up',evidence:'Evidence',counterpoint:'Counterpoint',related:'Related',return:'Return',branch:'Choice',ending:'Ending'};
+  const routing=['decision','interview','ending','return'].includes(role)||links.some(l=>l.kind==='branch'||l.kind==='ending'||l.condition);
+  const prompt=plain(page.routePrompt||'').slice(0,220);
+  const heading=routing?(role==='ending'?'END OF THIS PATH':role==='interview'?'INTERVIEW ROUTES':role==='return'?'RETURN TO SHOW':'CHOOSE A ROUTE'):'CHAPTER LINKS';
+  const choices=links.map(l=>`<button type="button" class="fgf-chapter-jump ${l.kind==='branch'||l.kind==='ending'?'fgf-route-choice':''}" data-flow-go="${l.to}" title="${E((l.condition?l.condition+' — ':'')+l.label)}"><b>${kind[l.kind]}</b> ${E(l.label)}${l.condition?`<small>${E(l.condition)}</small>`:''}</button>`).join('');
+  const restart=role==='ending'?'<button type="button" class="fgf-chapter-jump fgf-route-restart" data-route-restart="1">↺ Start again</button>':'';
+  const back=opt?.routeHistory?'<button type="button" class="fgf-chapter-jump" data-route-back="1">↶ Back along route</button>':'';
+  return `<nav class="fgf-chapter-links ${routing?'fgf-route-active':''}" aria-label="${routing?'Choose a presentation route':'Related chapters'}"><span class="fgf-chapter-links-head">${heading}</span>${prompt&&routing?`<span class="fgf-route-prompt">${E(prompt)}</span>`:''}${choices}${back}${restart}</nav>`;
+ }
+ const mask='<div class="stage-mask mask-signal">SIGNAL FEED / RESERVED</div><div class="stage-mask mask-partners">PARTNERS + QR</div><div class="stage-mask mask-chair">AVATAR / DESK</div><div class="stage-mask mask-stickers">STICKERS + BRANDING</div>';
+ function stageMarkup(project,idx,opt){
+  opt=opt||{};const pages=Array.isArray(project.pages)?project.pages:[];let p=pages[Math.max(0,Math.min(idx,pages.length-1))]||{};let scene=opt.scene||'web';
+  if(['ad','start','intro','outro','thanks'].includes(scene))return broadcastMarkup(project,idx,scene);
+  const t=String(p.template||'split'), cls='stage-'+(family[t]||'split'), sep=separators.has(p.separator)?p.separator:'line';const sources=sourceItems(p);const sourceIndex=Math.max(0,Math.min(Number(p.activeSource)||0,sources.length-1));const selected=sources[sourceIndex];const active=selected.url;const srcLabel=selected.title;const media=imageUrl(p.mediaData);const mediaAnchor=url(p.mediaLink);const view=sourcePlan(active,selected.viewer,selected.cue);const isFramed=view.kind==='iframe';
+  const place=(p.mediaPlacement==='information'||p.mediaPlacement==='proof'||p.mediaPlacement==='bottom')?p.mediaPlacement:'proof';
+  const img=media?`<img class="media-banner" src="${E(media)}" alt="Public show asset / QR / sponsor image">`:'';
+  const imgLink=img&&mediaAnchor?`<a href="${E(mediaAnchor)}" target="_blank" rel="noopener noreferrer" aria-label="Open QR or ad destination">${img}</a>`:img;
+  const sourceCard=view.kind==='link'?`<div class="source-notice"><div class="source-notice-icon">↗</div><strong>${E(view.label)}</strong><p>${E(view.note)}</p><a href="${E(active)}" target="_blank" rel="noopener noreferrer">Open Original ↗</a><small>${E(new URL(active).hostname)}</small></div>`:'';
+  const sourceTabs=sources.length>1?`<div class="proof-source-tabs ${p.sourceDeck==='filmstrip'?'proof-source-filmstrip':''}" role="tablist" aria-label="Evidence source selection">${sources.map((x,i)=>{const thumb=p.sourceDeck==='filmstrip'&&/\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(x.url)?`<img class="proof-thumb" src="${E(x.url)}" alt="" loading="lazy">`:'';return `<button type="button" role="tab" aria-selected="${i===sourceIndex?'true':'false'}" class="proof-source-tab ${i===sourceIndex?'active':''}" data-source-select="${i}" title="${E(x.title)}">${thumb}<b>${i+1}</b> ${E(x.role||'Source')}<span>${E(x.title.slice(0,48))}</span></button>`}).join('')}</div>`:'';
+  const evidenceNotes=(selected.note||selected.claim||selected.limits||selected.verification!=='unreviewed')?`<div class="proof-annotation evidence-record" aria-label="Source evidence record"><strong>${E(selected.role)} · ${E(({unreviewed:'Not reviewed',identified:'Source located',reviewed:'Host reviewed',corroborated:'Corroborated by host',contested:'Contested'})[selected.verification]||'Not reviewed')}</strong>${selected.claim?`<span><b>What it supports:</b> ${E(selected.claim)}</span>`:''}${selected.note?`<span><b>Annotation:</b> ${E(selected.note)}</span>`:''}${selected.limits?`<span><b>Limits / counterpoints:</b> ${E(selected.limits)}</span>`:''}</div>`:'';
+  const isCompare=['perspectives','compare','sourcewall','research','gallery'].includes(t)&&sources.length>1;
+  const compareCards=isCompare?`<div class="proof-comparison" aria-label="Source comparison">${sources.map((x,i)=>`<button type="button" class="proof-comparison-card ${i===sourceIndex?'active':''}" data-source-select="${i}"><span>${E(x.role)} · ${i+1}</span><strong>${E(x.title)}</strong><small>${E(x.note||'Select to view original evidence')}</small></button>`).join('')}</div>`:'';
+  const regionsVisible=['web','broadcast'].includes(scene);
+  const hasWide=scene==='web'&&compositionBlocks(p).some(b=>regionOf(b)==='wide');
+  const hasSummary=scene==='web'&&compositionBlocks(p).some(b=>regionOf(b)==='summary');
+  const wideRegion=hasWide?`<section class="stage-wide-region" aria-label="Full-width presentation content">${composerMarkup(p,sources,opt,'wide')}</section>`:'';
+  const summaryRegion=hasSummary?`<section class="stage-summary-region" aria-label="Bottom summary content">${composerMarkup(p,sources,opt,'summary')}</section>`:'';
+  const compactRegions=scene==='broadcast'&&compositionBlocks(p).some(b=>['wide','summary'].includes(regionOf(b)))?`<div class="broadcast-relocated"><strong class="broadcast-region-label">ADDITIONAL PUBLIC NOTES / COMPACT</strong>${composerMarkup(p,sources,opt,'wide')}${composerMarkup(p,sources,opt,'summary')}</div>`:'';
+  const regionClasses=(hasWide||hasSummary)?' has-stage-regions'+(hasWide?' has-wide':'')+(hasSummary?' has-summary':''):'';
+  const regionSizing=regionHeights(p);
+  const showTag=cleanTag(project.showTag||'#3DCP'),epTag=cleanTag(project.epTag||''),shortTag=cleanTag(project.shortTag||'');const wm=[showTag,epTag,shortTag].filter(Boolean).map(E).join(' · ');
+  const flowLinks=flowMarkup(project,p,scene,opt);
+  const mediaTools=active&&view.kind==='iframe'&&view.sandbox==='pdf'?`<div class="proof-media-tools"><label>PDF page <input type="number" data-media-pdf-page min="1" max="9999" value="${selected.cue.pdfPage}" aria-label="PDF starting page"></label><button type="button" data-action="pdf-go">Go to page</button></div>`:(active&&(view.kind==='video'||view.label.includes('player'))?`<div class="proof-media-tools"><label>Start (seconds) <input type="number" min="0" max="86400" data-media-time value="${selected.cue.startSeconds}" aria-label="Media starting time in seconds"></label><button type="button" data-action="time-go">Cue media</button></div>`:'');
+  const proofPanel=`<aside class="stage-proof"><div class="proof-heading"><strong>${E(srcLabel)}</strong><span class="proof-head-tag">${E(plain(p.status||'SOURCE IDENTIFIED'))}</span></div>${sourceTabs}<div class="proof-viewport"><div id="fgfFrameSlot" style="height:100%;width:100%">${sourceCard||`<div class="proof-placeholder"><div class="glyph">◇</div><strong>${active?'Select a source viewer':'Attach a public source'}</strong><small>${active?'The original remains accessible through the button below.':'A website, PDF, image or reference URL can be added in the inspector.'}</small>${place==='proof'?imgLink:''}</div>`}</div>${isFramed?'<div class="frame-help">If this source blocks framing, use Open Original ↗ below. Local preview server may help with video players, not site restrictions.</div>':''}</div><div class="proof-actions"><a class="${active?'':'off'}" href="${E(active||'#')}" target="_blank" rel="noopener noreferrer">Open Original ↗</a><button type="button" data-action="retry" ${!(isFramed||view.kind==='image'||view.kind==='video')?'disabled':''}>Retry Viewer</button><button type="button" data-action="viewer" ${!active?'disabled':''}>${selected.viewer==='link'?'Try auto preview':'Link only'}</button><button type="button" data-action="expand-proof" ${!active||view.kind==='link'?'disabled':''}>⛶ Inspect larger</button></div>${mediaTools}${evidenceNotes}${regionsVisible?composerMarkup(p,sources,opt,'proof'):''}${compareCards}<div class="proof-status"><b>${E(view.label)}</b>${view.kind==='link'?' · Open the original source for the full record':' · '+E(view.note)}<span class="proof-status-line">${E(plain(p.status||'Source identified'))} · A source link is not automatically verified evidence.</span></div>${place==='bottom'?imgLink:''}</aside>`;
+  const fancyLayouts=new Set(['blog','mosaic','triad','quad','ledger','technical','gallerywall','flow','longform','magazine','cards','gallery','checklist','faq','research','sourcewall','chapters','interview','perspectives','timeline']);
+  if(scene==='web'&&fancyLayouts.has(t)){
+   const kind=({longform:'blog',magazine:'mosaic',cards:'mosaic',gallery:'gallerywall',checklist:'ledger',faq:'flow',research:'technical',sourcewall:'gallerywall',chapters:'blog',interview:'triad',perspectives:'quad',timeline:'flow'})[t]||t;
+   const intro=`<article class="stage-information feature-intro"><div class="stage-tag">${E(plain(p.tag||'PUBLIC FIELD GUIDE'))}</div><h1 class="stage-title">${E(plain(p.title||'Untitled'))}</h1><div class="stage-separator sep-${sep}"></div><p class="stage-lede">${E(plain(p.lede||''))}</p><p class="stage-body-text">${E(plain(p.body||''))}</p>${composerMarkup(p,sources,opt,'information')}</article>`;
+   const facts=`<section class="feature-extra feature-findings" data-paint-slot="findings"><div class="feature-card-label">NOTES / FINDINGS</div>${selected.claim?`<p><b>Claim:</b> ${E(selected.claim)}</p>`:''}${selected.limits?`<p><b>Limitations:</b> ${E(selected.limits)}</p>`:''}${selected.note?`<p>${E(selected.note)}</p>`:''}${composerMarkup(p,sources,opt,'wide')}${composerMarkup(p,sources,opt,'proof')}${!selected.claim&&!selected.limits&&!selected.note&&!compositionBlocks(p).length?'<p>Add research notes, blocks, source annotations or comparisons using the FAB.</p>':''}</section>`;
+   const sourceLinks=`<section class="feature-extra feature-sources" data-paint-slot="sources"><div class="feature-card-label">SOURCE INDEX / DOCUMENTATION</div>${sources.filter(x=>x.url).slice(0,12).map((x,i)=>`<div class="feature-ref"><span>${i+1} · ${E(x.role)}</span><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">${E(x.title)} ↗</a></div>`).join('')||'<p>No original source attached yet.</p>'}${composerMarkup(p,sources,opt,'summary')}</section>`;
+   const evidenceRows=sources.filter(x=>x.url).slice(0,12).map((x,i)=>`<tr><td>${i+1}</td><td>${E(x.role)}</td><td>${E(x.title)}</td><td>${E(x.claim||'Not documented')}</td><td>${E(x.limits||'Not documented')}</td><td><a href="${E(x.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a></td></tr>`).join('');
+   const ledger=`<section class="feature-extra feature-ledger" data-paint-slot="ledger"><div class="feature-card-label">PUBLIC EVIDENCE MATRIX</div><div class="feature-ledger-scroll"><table><thead><tr><th>#</th><th>Role</th><th>Source</th><th>What it supports</th><th>Limitations</th><th>Original</th></tr></thead><tbody>${evidenceRows||'<tr><td colspan="6">Add source URLs in the Evidence Bundle editor.</td></tr>'}</tbody></table></div>${composerMarkup(p,sources,opt,'all')}</section>`;
+   const galleryItems=compositionBlocks(p).filter(b=>['image','mediagrid','sticker'].includes(b.type));
+   const gallery=`<section class="feature-extra feature-gallery" data-paint-slot="gallery"><div class="feature-card-label">VISUAL GALLERY / STICKERS</div>${galleryItems.length?'<div class="feature-gallery-grid">'+galleryItems.map(({id,type,title,text,url:src,imageData})=>{const imageCandidate=type==='mediagrid'?String(text||'').split(/\r?\n/)[0].split('|')[0].trim():src;const im=imageUrl(imageData)||(/\.(?:png|jpe?g|webp|gif)(?:[?#]|$)/i.test(imageCandidate||'')?url(imageCandidate):'');return `<figure>${im?`<img src="${E(im)}" alt="${E(plain(title||'Image'))}">`:`<div class="feature-emoji">${type==='sticker'?E(plain(text||'⚡').slice(0,5)):'◇'}</div>`}<figcaption>${E(plain(title||type))}</figcaption></figure>`}).join('')+'</div>':'<p>Add Image, GIF gallery, or Emoji sticker blocks to populate this visual wall.</p>'}${composerMarkup(p,sources,opt,'summary')}</section>`;
+   const article=`<div class="feature-scroll article-proof-${['side','inline','wide'].includes(p.blogProofMode)?p.blogProofMode:'side'}" style="--fgf-article-main:${Math.max(45,Math.min(75,Math.round(Number(p.blogTextWidth)||65)))}%"><header class="feature-article-hero" data-paint-slot="hero"><div class="stage-tag">${E(plain(p.tag||'MULTI-FACET / FIELD GUIDE'))}</div><h1>${E(plain(p.title||'Article'))}</h1><p>${E(plain(p.lede||''))}</p></header><section class="feature-article-prose" data-paint-slot="prose"><p>${E(plain(p.body||''))}</p>${composerMarkup(p,sources,opt,'all')}</section><div class="feature-article-proof">${proofPanel}</div>${sourceLinks}</div>`;
+   const mosaic=`${intro}${proofPanel}${facts}${sourceLinks}`;
+   let chunks=kind==='blog'?article:kind==='triad'?`${intro}${proofPanel}${facts}`:kind==='quad'?mosaic:kind==='mosaic'?mosaic:kind==='ledger'?`${intro}${ledger}${proofPanel}`:kind==='technical'?`${intro}${ledger}${proofPanel}${facts}`:kind==='gallerywall'?`${intro}${gallery}${proofPanel}${sourceLinks}`:kind==='flow'?`${intro}${facts}${proofPanel}${sourceLinks}`:mosaic;
+   const grid=gridForPage(p,kind);const arranged=gridDecorate(chunks,p,kind,opt);
+   return `<div class="stage-top"><strong>${E(plain(project.showName||'3D CHANGES PERSPECTIVES'))} <span class="dim">/ FIELD GUIDE</span></strong><span>${E(plain(p.tag||t.toUpperCase()))} &nbsp; ${idx+1} / ${Math.max(1,pages.length)}</span></div><div class="stage-body stage-feature-layout layout-${kind}${grid.enabled?' layout-grid-custom':''}" style="--mint:var(--fgf-theme-accent,#8dfaaf)">${arranged}</div>${flowLinks}<div class="stage-bottom"><span class="watermark">${wm||'#FIELDGUIDE'}</span><span>${E(plain(project.episodeTitle||'SWAR / Editable Public Proof Display'))}</span></div>${mask}`;
+  }
+  return `<div class="stage-top"><strong>${E(plain(project.showName||'3D CHANGES PERSPECTIVES'))} <span class="dim"> / FIELD GUIDE</span></strong><span>${E(plain(p.tag||t.toUpperCase()))} &nbsp; ${idx+1} / ${Math.max(1,pages.length)}</span></div>
+  <div class="stage-body ${cls}${regionClasses}" style="--fgf-page-wide:${regionSizing.wide}%;--fgf-page-summary:${regionSizing.summary}%;--split:${[30,35,40,42,45,50,55,60,65,70].includes(Number(p.split))?Number(p.split):42}%;--mint:var(--fgf-theme-accent,#8dfaaf)">
+   ${wideRegion}<article class="stage-information"><div class="stage-tag">${E(plain(p.tag||'SWAR · FIELD GUIDE'))}</div><h1 class="stage-title">${E(plain(p.title||'Untitled page'))}</h1><div class="stage-separator sep-${sep}"></div><p class="stage-lede">${E(plain(p.lede||''))}</p><p class="stage-body-text">${E(plain(p.body||''))}</p>${place==='information'?imgLink:''}${regionsVisible?composerMarkup(p,sources,opt,'information'):''}${compactRegions}${t==='credits'||t==='thanks'||t==='sponsor'?`<p class="stage-body-text">${E(plain(p.credits||''))}</p>`:''}</article>
+   ${opt.editable&&['split','compare','info-focus','cards','credits'].includes((family[t]||'split'))?'<div class="editor-split-handle" role="slider" tabindex="0" aria-label="Resize proof split" aria-valuemin="30" aria-valuemax="70" aria-valuenow="'+Number(p.split||42)+'" title="Drag to resize panels"></div>':''}
+   ${proofPanel}
+  ${summaryRegion}</div>${flowLinks}<div class="stage-bottom"><span class="watermark">${wm||'#FIELDGUIDE'}</span><span>${E(plain(project.episodeTitle||'SWAR / Editable Public Proof Display'))}</span></div>${mask}`;
+ }
+ function mount(root,project,idx,opt){
+  if(!root)return;const previous=root.querySelector('iframe[data-proof-url]');const was=previous?.dataset.proofUrl||'';const oldMode=previous?.dataset.viewer||'';
+  root.innerHTML=stageMarkup(project,idx,opt);
+  // Never carry a previous page's paint onto a newly selected page.
+  for(const slot of paintSlots)for(const layer of paintLayers)root.style.removeProperty(`--fgf-${slot}-${layer}`);
+  // Stage palette applies to the same root in editor and exported player.
+  const t=effectiveTheme(project,project.pages?.[idx]||{}),colors=t.colors;
+  for(const key of ['--fgf-theme-accent','--fgf-canvas-surface','--fgf-canvas-text','--fgf-canvas-border','--fgf-information-surface','--fgf-information-text','--fgf-information-border','--fgf-proof-surface','--fgf-proof-text','--fgf-proof-border','--fgf-header-surface','--fgf-footer-surface','--fgf-header-text','--fgf-footer-text','--fgf-title-text','--fgf-text-text','--fgf-information-accent','--fgf-canvas-accent','--fgf-intro-surface','--fgf-findings-surface','--fgf-sources-surface','--fgf-ledger-surface','--fgf-gallery-surface','--fgf-hero-surface','--fgf-prose-surface','--fgf-feature-label'])root.style.removeProperty(key);
+  const inherited={'--fgf-theme-accent':colors.accent,'--fgf-canvas-surface':backgroundSurface(t),'--fgf-canvas-text':colors.text,'--fgf-canvas-border':colors.border,'--fgf-canvas-accent':colors.accent,'--fgf-information-surface':colors.panel,'--fgf-information-text':colors.text,'--fgf-information-border':colors.border,'--fgf-proof-surface':colors.proof,'--fgf-proof-text':colors.text,'--fgf-proof-border':colors.border,'--fgf-header-surface':colors.header,'--fgf-footer-surface':colors.header,'--fgf-header-text':colors.text,'--fgf-footer-text':colors.text,'--fgf-title-text':colors.text,'--fgf-text-text':colors.text,'--fgf-information-accent':colors.accent,'--fgf-intro-surface':colors.panel,'--fgf-findings-surface':colors.panel,'--fgf-sources-surface':colors.panel,'--fgf-ledger-surface':colors.panel,'--fgf-gallery-surface':colors.panel,'--fgf-hero-surface':colors.panel,'--fgf-prose-surface':colors.panel,'--fgf-feature-label':colors.accent};
+  for(const [k,v] of Object.entries(inherited))root.style.setProperty(k,v);
+  const activePaint=project.pages?.[idx]?.paint;
+  if(activePaint&&typeof activePaint==='object')for(const [slot,styles] of Object.entries(activePaint)){
+   if(!paintSlots.has(slot))continue;
+   for(const [layer,value] of Object.entries(styles||{})){
+    if(!paintLayers.has(layer))continue;
+    const c=rgbaPaint(value);if(c)root.style.setProperty(`--fgf-${slot}-${layer}`,c);
+   }
+  }
+
+  const safe=project?.obsSafe||{};for(const [k,def] of Object.entries({left:31,top:11,right:2,bottom:44})){
+   let n=Number(safe[k]);if(!Number.isFinite(n))n=def;n=Math.max(0,Math.min(75,n));root.style.setProperty('--obs-'+k,n+'%');
+  }
+  root.classList.toggle('stage-broadcast',opt?.scene==='broadcast');root.classList.toggle('show-masks',!!opt?.masks);
+  bindBroadcastScene(root,project,opt?.scene||'web');
+  const page=project.pages?.[idx]||{},items=sourceItems(page),current=Math.max(0,Math.min(Number(page.activeSource)||0,items.length-1)),selected=items[current],plan=sourcePlan(selected.url,selected.viewer,selected.cue),slot=root.querySelector('#fgfFrameSlot');
+  root.classList.toggle('stage-public-lock',!!opt?.locked&&['iframe','video','image'].includes(plan.kind));
+  const allowedScene=opt?.scene==='web'||opt?.scene==='broadcast'||!opt?.scene;
+  if(allowedScene&&slot){
+   if(plan.kind==='iframe'){
+    const iframe=previous&&was===plan.src&&oldMode===plan.sandbox?previous:document.createElement('iframe');
+    iframe.className='proof-frame';iframe.dataset.proofUrl=plan.src;iframe.dataset.viewer=plan.sandbox;
+    iframe.title=plan.label+' - '+plain(page.proofTitle||'source');iframe.setAttribute('loading','eager');iframe.referrerPolicy='strict-origin-when-cross-origin';
+    if(plan.sandbox==='none'||plan.sandbox==='pdf')iframe.removeAttribute('sandbox');
+    else if(plan.sandbox==='media')iframe.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation');
+    else iframe.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads');
+    if(plan.sandbox==='media')iframe.setAttribute('allow','fullscreen; picture-in-picture; encrypted-media; autoplay');
+    else iframe.removeAttribute('allow');
+    iframe.setAttribute('allowfullscreen','');
+    if(iframe.getAttribute('src')!==plan.src)iframe.src=plan.src;
+    slot.replaceChildren(iframe);
+   }else if(plan.kind==='image'){
+    const im=document.createElement('img');im.src=plan.src;im.alt=plain(page.proofTitle||'Original source image');im.className='proof-direct-image';im.style.objectFit=selected.cue.fit;slot.replaceChildren(im);
+   }else if(plan.kind==='video'){
+    const video=document.createElement('video');video.src=plan.src;video.controls=true;video.preload='metadata';video.playsInline=true;video.className='proof-direct-video';if(selected.cue.startSeconds)video.addEventListener('loadedmetadata',()=>{try{video.currentTime=Math.min(selected.cue.startSeconds,video.duration||selected.cue.startSeconds)}catch{}},{once:true});slot.replaceChildren(video);
+   }
+  }
+  root.querySelectorAll('[data-flow-go]').forEach(button=>button.addEventListener('click',()=>{
+   const destination=Number(button.dataset.flowGo);
+   if(!Number.isInteger(destination)||destination<0||destination>=(project.pages||[]).length)return;
+   root.dispatchEvent(new CustomEvent('fgf-flow-navigate',{bubbles:true,detail:{to:destination}}));
+  }));
+  root.querySelectorAll('[data-route-back]').forEach(button=>button.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf-route-back',{bubbles:true}))));
+  root.querySelectorAll('[data-route-restart]').forEach(button=>button.addEventListener('click',()=>root.dispatchEvent(new CustomEvent('fgf-route-restart',{bubbles:true}))));
+  root.querySelectorAll('[data-source-select]').forEach(button=>button.addEventListener('click',()=>{
+   const n=Number(button.dataset.sourceSelect);
+   if(!Number.isInteger(n)||n<0||n>=items.length)return;
+   page.activeSource=n;
+   mount(root,project,idx,opt);
+   root.dispatchEvent(new CustomEvent('fgf-source-change',{bubbles:true,detail:{index:idx,sourceIndex:n}}));
+  }));
+  const setCue=(property,value)=>{
+   root.dispatchEvent(new CustomEvent('fgf-media-cue-before',{bubbles:true,detail:{index:idx,sourceIndex:current}}));
+   const c=current===0?(page.sourceCue=mediaCue(page.sourceCue)):(page.sources[current-1].cue=mediaCue(page.sources[current-1].cue));
+   c[property]=property==='fit'?(value==='cover'?'cover':'contain'):Math.max(property==='pdfPage'?1:0,Math.min(property==='pdfPage'?9999:86400,Math.floor(Number(value)||0)));
+   mount(root,project,idx,opt);
+   root.dispatchEvent(new CustomEvent('fgf-media-cue-change',{bubbles:true,detail:{index:idx,sourceIndex:current,cue:mediaCue(c)}}));
+  };
+  root.querySelector('[data-action="pdf-go"]')?.addEventListener('click',()=>setCue('pdfPage',root.querySelector('[data-media-pdf-page]')?.value));
+  root.querySelector('[data-action="time-go"]')?.addEventListener('click',()=>setCue('startSeconds',root.querySelector('[data-media-time]')?.value));
+  root.querySelector('[data-action="expand-proof"]')?.addEventListener('click',()=>{
+   if(plan.kind==='none'||plan.kind==='link'||!plan.src)return;
+   const prior=document.querySelector('.fgf-media-overlay');if(prior)prior.remove();
+   const overlay=document.createElement('section');overlay.className='fgf-media-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Expanded public evidence viewer');
+   const top=document.createElement('header');const label=document.createElement('strong');label.textContent=selected.title||'Original evidence';
+   const original=document.createElement('a');original.href=selected.url;original.target='_blank';original.rel='noopener noreferrer';original.textContent='Open original ↗';
+   const close=document.createElement('button');close.type='button';close.textContent='✕ Close';const exit=()=>{overlay.remove();root.focus({preventScroll:true})};close.onclick=exit;
+   const body=document.createElement('div');body.className='fgf-media-overlay-body';
+   if(plan.kind==='iframe'){
+    const frame=document.createElement('iframe');frame.src=plan.src;frame.title=plan.label;frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; picture-in-picture; encrypted-media';
+    if(plan.sandbox==='strict')frame.sandbox='allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads';
+    else if(plan.sandbox==='media')frame.sandbox='allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation';
+    frame.setAttribute('allowfullscreen','');body.append(frame);
+   }else if(plan.kind==='image'){
+    const im=document.createElement('img');im.src=plan.src;im.alt=selected.title;im.style.objectFit=selected.cue.fit;body.append(im);
+   }else if(plan.kind==='video'){
+    const vid=document.createElement('video');vid.src=plan.src;vid.controls=true;vid.playsInline=true;vid.preload='metadata';if(selected.cue.startSeconds)vid.addEventListener('loadedmetadata',()=>{try{vid.currentTime=Math.min(selected.cue.startSeconds,vid.duration||selected.cue.startSeconds)}catch{}},{once:true});body.append(vid);
+   }
+   const footer=document.createElement('small');footer.textContent='Websites can prohibit embedding. The original link remains available; no browser security override is used.';
+   top.append(label,original,close);overlay.append(top,body,footer);(document.fullscreenElement?.contains(root)?document.fullscreenElement:document.body).append(overlay);close.focus();
+   overlay.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();exit()}});
+  });
+  root.querySelector('[data-action="retry"]')?.addEventListener('click',()=>{
+   const f=root.querySelector('iframe[data-proof-url]');if(f){f.src=plan.src;return}
+   const media=root.querySelector('.proof-direct-image,.proof-direct-video');if(media){media.src=plan.src;if(media.load)media.load();}
+  });
+  root.querySelector('[data-action="viewer"]')?.addEventListener('click',()=>{
+   if(current===0)page.viewer=selected.viewer==='link'?'auto':'link';
+   else if(page.sources[current-1])page.sources[current-1].viewer=selected.viewer==='link'?'auto':'link';
+   const now=current===0?page.viewer:page.sources[current-1].viewer;
+   mount(root,project,idx,opt);
+   root.dispatchEvent(new CustomEvent('fgf-viewer-change',{bubbles:true,detail:{viewer:now,index:idx,sourceIndex:current}}));
+  });
+ }
+ function bindNavigation(next,prev,first,last,opts){const memory={arrowKey:'',arrowTime:-1,softKey:'',softTime:-1};const limit=570;return ev=>{if(ev.repeat||ev.ctrlKey||ev.altKey||ev.metaKey)return;if(opts?.isEditing?.())return;const target=ev.target; if(target&&(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(target.tagName)||target.isContentEditable))return;const key=ev.key;const now=performance.now();if(key==='ArrowLeft'||key==='ArrowRight'){ev.preventDefault();if(memory.arrowKey===key&&now-memory.arrowTime<=limit){key==='ArrowLeft'?first():last();memory.arrowKey='';memory.arrowTime=-1;}else{key==='ArrowLeft'?prev():next();memory.arrowKey=key;memory.arrowTime=now;}return;}if(key==='Tab'||key==='CapsLock'){ev.preventDefault();if(memory.softKey===key&&now-memory.softTime<=limit){memory.softKey='';memory.softTime=-1;return;}memory.softKey=key;memory.softTime=now;key==='Tab'?next():prev();}};}
+ function download(name,content,mime){const blob=new Blob([content],{type:mime||'text/plain;charset=utf-8'});const loc=URL.createObjectURL(blob);const a=document.createElement('a');a.href=loc;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(loc),1500)}
+ window.FGFStage={E,plain,url,imageUrl,cleanTag,mediaCue,sourcePlan,sourceItems,stageMarkup,mount,bindNavigation,download,safeBroadcast,broadcastScenes,gridLayouts,gridNames,gridDefaults,gridForPage,layoutCells,themePalettes,safeTheme,safePageTheme,effectiveTheme,stylePreset};
+ function bootPublic(){const dataEl=document.getElementById('fgf-public-data');if(!dataEl)return;let data;try{data=JSON.parse(dataEl.textContent)}catch{return}let index=0;const root=document.getElementById('public-root');const show=document.createElement('div');show.className='fgf-stage';show.tabIndex=0;root.appendChild(show);const tool=document.createElement('div');tool.className='public-toolbar';const controls=[['◀ Previous','prev'],['Next ▶','next'],['↶ Route back','routeBack'],['↺ Start route','routeReset'],['First','first'],['Last','last'],['Enter fullscreen','fullscreen'],['Return FGF focus','focus'],['Unlock Source','lock'],['OBS-safe layout','layout'],['Refresh','refresh']];for(const [title,id] of controls){let b=document.createElement('button');b.textContent=title;b.dataset.control=id;tool.appendChild(b)}const scenePicker=document.createElement('select');scenePicker.id='fgf-public-scene';scenePicker.setAttribute('aria-label','Broadcast scene');for(const [val,label] of [['web','Full Field Guide'],['broadcast','OBS-safe Guide'],['start','Starting Countdown'],['intro','Intro Hold'],['ad','Sponsor / Ad'],['outro','Outro Hold'],['thanks','Thank You / Credits']]){const o=document.createElement('option');o.value=val;o.textContent=label;scenePicker.append(o)}tool.prepend(scenePicker);const lbl=document.createElement('b');tool.appendChild(lbl);root.appendChild(tool);let locked=false;let scene='web';scenePicker.addEventListener('change',()=>{scene=scenePicker.value;redraw();show.focus()});const routeTrail=[];const redraw=()=>{mount(show,data.project,index,{scene,locked,routeHistory:routeTrail.length});lbl.textContent=`Page ${index+1} of ${data.project.pages.length}`;tool.querySelector('[data-control="routeBack"]').disabled=!routeTrail.length;tool.querySelector('[data-control="lock"]').textContent=locked?'Unlock Source':'Presenter Lock';tool.querySelector('[data-control="layout"]').textContent=scene==='web'?'OBS-safe layout':'Full proof layout';scenePicker.value=scene};const go=(n,record=false)=>{const dest=Math.max(0,Math.min(n,data.project.pages.length-1));if(record&&dest!==index){routeTrail.push(index);if(routeTrail.length>100)routeTrail.shift()}index=dest;redraw();show.focus({preventScroll:true})};const backRoute=()=>{if(routeTrail.length)go(routeTrail.pop())};const resetRoute=()=>{routeTrail.length=0;go(0)};show.addEventListener('fgf-flow-navigate',e=>{if(Number.isInteger(e.detail?.to))go(e.detail.to,true)});show.addEventListener('fgf-route-back',backRoute);show.addEventListener('fgf-route-restart',resetRoute);const acts={prev:()=>go(index-1),next:()=>go(index+1),routeBack:backRoute,routeReset:resetRoute,first:()=>go(0),last:()=>go(data.project.pages.length-1),fullscreen:()=>{if(!document.fullscreenElement)root.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()},focus:()=>show.focus(),lock:()=>{locked=!locked;redraw();show.focus()},layout:()=>{scene=scene==='web'?'broadcast':'web';redraw();show.focus()},refresh:()=>redraw()};tool.addEventListener('click',e=>{const a=e.target.closest('[data-control]');if(a)acts[a.dataset.control]?.()});document.addEventListener('keydown',bindNavigation(acts.next,acts.prev,acts.first,acts.last));document.addEventListener('fullscreenchange',()=>{root.classList.toggle('fullscreen',!!document.fullscreenElement)});redraw();}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootPublic);else bootPublic();
+})();
+</script></body></html>
