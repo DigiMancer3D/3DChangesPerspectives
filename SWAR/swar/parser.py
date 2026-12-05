@@ -6,6 +6,7 @@ from typing import Any
 import re
 from urllib.parse import urlparse, unquote, parse_qs
 
+from .markdown_links import iter_markdown_urls, MARKDOWN_LINK_RE, AUTOLINK_RE, normalized_web_url, bare_web_url, split_table_cells
 from .arc_tools import parse_arcs_text, parse_story_arc_data
 
 SECRET_KEYS = {"URL", "KEY", "CHAT TOKEN", "META", "META DATA"}
@@ -181,12 +182,34 @@ class ScriptDoc:
     @property
     def source_links(self) -> list[str]:
         links: list[str] = []
-        for b in self.blocks:
-            if b.kind == "source" and b.attrs.get("is_url") and not b.attrs.get("private"):
-                url = normalize_url(b.attrs.get("url", b.text.strip()))
-                scheme = urlparse(url).scheme
-                if scheme in {"http", "https"}:
+        # Read the original markup, not display text (arrows can uppercase it).
+        # Parsed privacy classifications take precedence over inline discovery.
+        for block in sorted(self.blocks, key=lambda b: b.line_start):
+            if block.kind in {"meta_secret", "arc_record"} or block.attrs.get("private") or block.attrs.get("masked"):
+                continue
+            if block.kind == "source" and block.attrs.get("is_url"):
+                url = normalized_web_url(block.attrs.get("url", block.text.strip()))
+                if url:
                     links.append(url)
+                continue
+            if block.kind == "markdown_fenced_box" and str(block.attrs.get("fence_info", "")).lower() == "storage":
+                continue  # storage is a destination, never an outline input
+            for line in (block.raw or block.text).splitlines():
+                line, _, _ = _extract_trailing_color_profile(line)
+                if _parse_secret(line.strip()) or PRIVATE_URL_RE.match(line):
+                    continue
+                cells = split_table_cells(line) if block.kind == "markdown_table" else [line]
+                for cell in cells:
+                    if _parse_secret(cell.strip()) or PRIVATE_URL_RE.match(cell):
+                        continue
+                    urls = list(iter_markdown_urls(cell))
+                    if not urls and block.kind in {"markdown_table", "markdown_fenced_box", "important"}:
+                        # Explicit raw source cell/row, not arbitrary URL-like prose.
+                        candidate = re.sub(r'^\s*-\s+', '', cell).strip()
+                        url = bare_web_url(candidate)
+                        if url:
+                            urls.append(url)
+                    links.extend(urls)
         return links
 
     @property
@@ -315,6 +338,7 @@ class SwarParser:
                 return
             display_lines = list(in_fence["lines"])
             line_colors = list(in_fence.get("line_colors", []))
+            source_lines = list(range(in_fence["start_line"] + 1, in_fence["start_line"] + 1 + len(display_lines)))
             box_label = ""
             for pos, value in enumerate(display_lines):
                 if not value.strip():
@@ -323,6 +347,7 @@ class SwarParser:
                 if label_match:
                     box_label = label_match.group(1).strip()
                     del display_lines[pos]
+                    del source_lines[pos]
                     if pos < len(line_colors):
                         del line_colors[pos]
                 break
@@ -333,6 +358,7 @@ class SwarParser:
                 "fence_info": str(in_fence.get("info") or "CODE"),
                 "fence_marker": str(in_fence.get("marker") or "```"),
                 "box_label": box_label,
+                "body_source_lines": source_lines,
                 "unclosed": bool(unclosed),
             }
             object_color = closing_color or in_fence.get("color_profile")
@@ -423,7 +449,7 @@ class SwarParser:
                 if IMPORTANT_END_RE.match(stripped):
                     start_arrows = in_important.get("arrows", ">>")
                     body = "\n".join(in_important["lines"])
-                    attrs = {"arrow_count": len(start_arrows), "end_arrows": "<" * len(start_arrows)}
+                    attrs = {"arrow_count": len(start_arrows), "end_arrows": "<" * len(start_arrows), "body_source_lines": in_important["body_source_lines"]}
                     _put_color(attrs, active_line_color or in_important.get("color_profile"))
                     line_colors = list(in_important.get("line_colors", []))
                     if any(line_colors):
@@ -441,6 +467,7 @@ class SwarParser:
                     in_important = None
                 else:
                     in_important["lines"].append(raw)
+                    in_important["body_source_lines"].append(idx)
                     in_important["line_colors"].append(active_line_color)
                     in_important["raw"].append(original_raw)
                 continue
@@ -559,12 +586,14 @@ class SwarParser:
                     "arrows": arrow_text,
                     "lines": [],
                     "line_colors": [],
+                    "body_source_lines": [],
                     "color_profile": active_line_color,
                     "raw": [original_raw],
                 }
                 after = stripped.replace(arrow_text, "", 1).replace("!!", "", 1).strip()
                 if after:
                     in_important["lines"].append(after)
+                    in_important["body_source_lines"].append(idx)
                 pending_empty_source_index = None
                 continue
 
@@ -659,7 +688,7 @@ class SwarParser:
                 continue
 
             # A pending '-' followed by a plausible local path should become a split local source.
-            if pending_empty_source_index is not None and _looks_like_local_path(stripped):
+            if pending_empty_source_index is not None and not any(iter_markdown_urls(stripped)) and _looks_like_local_path(stripped):
                 source_attrs = _source_attrs_from_target(stripped)
                 if absorb_pending_source(source_attrs, idx, original_raw, indent, active_line_color):
                     continue
@@ -696,7 +725,7 @@ class SwarParser:
         if in_important is not None:
             doc.warnings.append(f"Important block opened at line {in_important['start_line']} did not have a closing !!<< line.")
             body = "\n".join(in_important["lines"])
-            attrs = {"arrow_count": len(in_important.get("arrows", ">>")), "unclosed": True}
+            attrs = {"arrow_count": len(in_important.get("arrows", ">>")), "unclosed": True, "body_source_lines": in_important["body_source_lines"]}
             _put_color(attrs, in_important.get("color_profile"))
             line_colors = list(in_important.get("line_colors", []))
             if any(line_colors):
@@ -707,7 +736,9 @@ class SwarParser:
                 attrs=attrs,
             ))
         doc.blocks = _collapse_extended_blank_runs(doc.blocks)
-        return doc
+        # SWAR-SMART-DATA-20261119: enrich private reader scopes without altering existing parsing.
+        from .swar_smart_extension import extend_private_blocks
+        return extend_private_blocks(doc, text)
 
 
 def _parse_arcs_document(text: str, path: str = "") -> ScriptDoc:
@@ -802,6 +833,8 @@ def _parse_source(raw: str) -> dict[str, Any] | None:
     target = m.group(1).strip()
     if not target:
         return {"target": "", "display": "empty source slot", "is_url": False, "is_empty": True}
+    if any(iter_markdown_urls(target)):
+        return None  # Markdown list links are not local filesystem paths
     attrs = _source_attrs_from_target(target)
     if attrs.get("is_url") or _looks_like_dash_source_target(target):
         return attrs
@@ -862,7 +895,9 @@ def _arrow_caps(text: str) -> str:
         protected.append(match.group(0))
         return f"@@SWAR_PROTECTED_{len(protected) - 1}@@"
 
-    staged = re.sub(r"`[^`\n]*`|\[[^]\n]+\]\([^\n)]+\)", hold, text)
+    staged = re.sub(r"`[^`\n]*`", hold, text)
+    staged = MARKDOWN_LINK_RE.sub(hold, staged)
+    staged = AUTOLINK_RE.sub(hold, staged)
     pieces = re.split(r"(![^!]+!)", staged)
     out = []
     for piece in pieces:
