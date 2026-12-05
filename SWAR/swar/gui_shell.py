@@ -1,16 +1,18 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from bisect import bisect_right
 from pathlib import Path
+import os
 import re
 import sys
 import time
 from urllib.parse import unquote
 
 from .parser import SwarParser, ScriptDoc
+from .scroll_map import monotonic_positions, interpolate_y, linked_target
 from .renderer_html import render_doc_html
 from .outline import export_outline
+from .swar_smart_extension import append_storage_footer, scale_nonheader_html  # SWAR-SMART-DATA-20261119
 from .themes import THEMES, get_theme
 from .udata import UData
 from .save_ops import resolve_save_path, auto_save_path, short_bytes, section_for_scroll
@@ -21,7 +23,7 @@ from .arc_tools import ARC_SNIPPET_GROUPS, new_arc_template
 
 try:
     from PySide6.QtCore import Qt, QUrl, QTimer, QSize, QEvent
-    from PySide6.QtGui import QAction, QGuiApplication, QFont, QTextOption, QSyntaxHighlighter, QTextCharFormat, QColor, QTextCursor, QPainter, QTextDocument, QKeySequence
+    from PySide6.QtGui import QAction, QGuiApplication, QIcon, QFont, QTextOption, QSyntaxHighlighter, QTextCharFormat, QColor, QTextCursor, QPainter, QTextDocument, QKeySequence
     from PySide6.QtWidgets import (
         QApplication, QComboBox, QFileDialog, QHBoxLayout, QLabel, QMainWindow,
         QCheckBox, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QMenu, QPlainTextEdit, QPushButton, QScrollBar, QSplitter,
@@ -52,7 +54,6 @@ NETWORK_FROM_DISPLAY = {"LOCAL": "local", "HTTPS": "online", "Online Ready": "on
 # from source-line anchors embedded in the rendered document, so tall fancy
 # boxes and deliberate vertical-gap marks are included instead of guessed.
 SHARED_SCROLL_STEPS = 10000
-LINKED_READER_LOOKAHEAD_LINES = 0.35
 TOOLBAR_EDGE_PADDING = 18
 
 
@@ -230,8 +231,32 @@ if _PYSIDE_IMPORT_ERROR is None:
             self.editor.line_number_area_paint_event(event)
 
 
+    class SwarReaderView(QTextBrowser):
+        def __init__(self, tab):
+            super().__init__()
+            self.swar_tab = tab
+
+        def wheelEvent(self, event):  # noqa: N802
+            if event.modifiers() == (Qt.ControlModifier | Qt.ShiftModifier):
+                amount = event.angleDelta().y()
+                if amount:
+                    self.swar_tab.change_reader_font_scale(1 if amount > 0 else -1)
+                    event.accept()
+                    return
+            super().wheelEvent(event)
+
     class SwarPlainTextEdit(QPlainTextEdit):
         """QPlainTextEdit with a low-resource line metadata gutter."""
+
+        def keyPressEvent(self, event):  # noqa: N802
+            if event.modifiers() == Qt.ShiftModifier and event.key() in (Qt.Key_Up, Qt.Key_Down):
+                cursor = self.textCursor()
+                operation = QTextCursor.MoveOperation.Up if event.key() == Qt.Key_Up else QTextCursor.MoveOperation.Down
+                cursor.movePosition(operation, QTextCursor.MoveMode.MoveAnchor)
+                self.setTextCursor(cursor)
+                event.accept()
+                return
+            super().keyPressEvent(event)
 
         def __init__(self):
             super().__init__()
@@ -460,6 +485,9 @@ class SwarTab(QWidget):
         self.story_collapsed_sections: set[str] = set()
         self._syncing_scroll = False
         self._right_scroll_held = False
+        self._reader_map_dirty = True
+        self._render_generation = 0
+        self.reader_font_scale = 1.0
         self._last_render_key: tuple[str, str, bool, str, str, str] | None = None
         self._teleprompter_fraction = 0.0
         # Some Qt/PySide6 builds emit textChanged while a syntax highlighter is
@@ -490,7 +518,7 @@ class SwarTab(QWidget):
         if self.highlighter is not None:
             self.highlighter.set_spell_enabled(self.shell.spell_enabled, self.shell.spell_checker)
 
-        self.reader = QTextBrowser()
+        self.reader = SwarReaderView(self)
         self.reader.setOpenLinks(False)
         self.reader.setOpenExternalLinks(False)
         self.reader.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -542,6 +570,10 @@ class SwarTab(QWidget):
 
         self._pane_proxy_source: str | None = None
         self._reader_line_positions: list[tuple[float, float]] = []
+        self._layout_timer = QTimer(self)
+        self._layout_timer.setSingleShot(True)
+        self._layout_timer.timeout.connect(self._refresh_linked_layout)
+        self.reader.document().documentLayout().documentSizeChanged.connect(self._invalidate_reader_map)
         for watched in (
             self.editor, self.reader,
             self.editor.viewport(), self.reader.viewport(), self.editor.line_number_area,
@@ -556,6 +588,21 @@ class SwarTab(QWidget):
 
     def eventFilter(self, watched, event):  # noqa: N802 - Qt method name
         event_type = event.type()
+        if event_type == QEvent.Type.Resize and watched in (self.editor.viewport(), self.reader.viewport()):
+            self._invalidate_reader_map()
+        if event_type == QEvent.Type.Wheel and watched in (self.reader, self.reader.viewport()):
+            if event.modifiers() == (Qt.ControlModifier | Qt.ShiftModifier):
+                dy = event.angleDelta().y()
+                if dy:
+                    self.change_reader_font_scale(1 if dy > 0 else -1)
+                    return True
+        if event_type == QEvent.Type.KeyPress and watched in (self.editor, self.editor.viewport()):
+            if event.modifiers() == Qt.ShiftModifier and event.key() in (Qt.Key_Up, Qt.Key_Down):
+                cursor = self.editor.textCursor()
+                move = QTextCursor.MoveOperation.Up if event.key() == Qt.Key_Up else QTextCursor.MoveOperation.Down
+                cursor.movePosition(move, QTextCursor.MoveMode.MoveAnchor)
+                self.editor.setTextCursor(cursor)
+                return True
         if event_type == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.RightButton:
             self._right_scroll_held = True
         elif event_type == QEvent.Type.MouseButtonRelease and event.button() == Qt.MouseButton.RightButton:
@@ -609,58 +656,57 @@ class SwarTab(QWidget):
         return float(block.blockNumber() + 1) + fraction
 
     def _editor_position_ratio(self) -> float:
-        count = max(1, self.editor.blockCount())
-        if count <= 1:
-            return 0.0
-        return max(0.0, min(1.0, (self._editor_source_position() - 1.0) / (count - 1)))
+        bar = self.editor.verticalScrollBar()
+        if bar.maximum() == bar.minimum():
+            bar = self.reader.verticalScrollBar()
+        return self._bar_ratio(bar)
+
+    def _invalidate_reader_map(self, *_args) -> None:
+        self._reader_map_dirty = True
+        if hasattr(self, '_layout_timer'):
+            self._layout_timer.start(25)
+
+    def _refresh_linked_layout(self) -> None:
+        if self._reader_map_dirty:
+            self.rebuild_reader_line_map()
+        if (self.shell.linked_scroll_enabled and self.state.mode in {"split", "story"}
+                and not self._syncing_scroll and self.editor.verticalScrollBar().maximum() > 0):
+            self._syncing_scroll = True
+            try:
+                self.sync_reader_to_editor_scroll()
+            finally:
+                self._syncing_scroll = False
+        self.sync_scroll_range()
 
     def rebuild_reader_line_map(self) -> None:
-        """Collect rendered Y positions for the source-line HTML anchors."""
-        positions: dict[float, float] = {}
+        """Collect anchor coordinates after actual Qt layout, including table cells."""
+        positions = []
         document = self.reader.document()
         layout = document.documentLayout()
+        layout.documentSize()  # finish pending layout before measuring
         block = document.begin()
         while block.isValid():
-            try:
-                top = float(layout.blockBoundingRect(block).top())
-            except Exception:
-                top = 0.0
+            top = float(layout.blockBoundingRect(block).top())
+            text_layout = block.layout()
             iterator = block.begin()
             while not iterator.atEnd():
                 fragment = iterator.fragment()
                 if fragment.isValid():
-                    try:
-                        names = fragment.charFormat().anchorNames()
-                    except Exception:
-                        names = []
-                    for name in names:
+                    for name in fragment.charFormat().anchorNames():
                         match = re.fullmatch(r"swar-line-(\d+)", str(name))
                         if match:
-                            positions[float(match.group(1))] = top
+                            line = text_layout.lineForTextPosition(fragment.position() - block.position()) if text_layout else None
+                            y = top + (float(line.y()) if line is not None and line.isValid() else 0.0)
+                            positions.append((float(match.group(1)), y))
                 iterator += 1
             block = block.next()
-        self._reader_line_positions = sorted(positions.items())
+        self._reader_line_positions = monotonic_positions(positions)
+        self._reader_map_dirty = False
 
     def _reader_y_for_source_position(self, source_position: float) -> float:
-        points = self._reader_line_positions
-        reader_bar = self.reader.verticalScrollBar()
-        if not points:
-            count = max(1, self.editor.blockCount())
-            ratio = 0.0 if count <= 1 else (source_position - 1.0) / (count - 1)
-            return max(reader_bar.minimum(), min(reader_bar.maximum(), ratio * reader_bar.maximum()))
-        source_position = max(points[0][0], min(points[-1][0], float(source_position)))
-        lines = [item[0] for item in points]
-        index = bisect_right(lines, source_position) - 1
-        if index < 0:
-            return points[0][1]
-        if index >= len(points) - 1:
-            return points[-1][1]
-        line0, y0 = points[index]
-        line1, y1 = points[index + 1]
-        if line1 <= line0:
-            return y0
-        fraction = (source_position - line0) / (line1 - line0)
-        return y0 + (y1 - y0) * fraction
+        if self._reader_map_dirty:
+            self.rebuild_reader_line_map()
+        return interpolate_y(self._reader_line_positions, source_position)
 
     def capture_view_position(self) -> dict[str, float | int]:
         cursor = self.editor.textCursor()
@@ -679,7 +725,7 @@ class SwarTab(QWidget):
         self.editor.setTextCursor(cursor)
         self._syncing_scroll = True
         self._set_bar_ratio(self.editor.verticalScrollBar(), float(state.get("editor_ratio", 0.0)))
-        if self.state.mode in {"split", "story"}:
+        if self.state.mode in {"split", "story"} and self.shell.linked_scroll_enabled and self.editor.verticalScrollBar().maximum() > 0:
             self.sync_reader_to_editor_scroll()
         else:
             self._set_bar_ratio(self.reader.verticalScrollBar(), float(state.get("reader_ratio", 0.0)))
@@ -687,17 +733,18 @@ class SwarTab(QWidget):
         self.sync_scroll_range()
 
     def sync_reader_to_editor_scroll(self) -> None:
-        source_position = self._editor_source_position()
-        count = max(1, self.editor.blockCount())
-        ratio = 0.0 if count <= 1 else max(0.0, min(1.0, (source_position - 1.0) / (count - 1)))
-        # A very small middle-document lookahead keeps the Reader fractionally
-        # ahead without breaking exact top/bottom alignment.  Source anchors
-        # make this safe even beside seven- and thirteen-line gap marks.
-        envelope = 4.0 * ratio * (1.0 - ratio)
-        source_position += LINKED_READER_LOOKAHEAD_LINES * envelope
-        target = round(self._reader_y_for_source_position(source_position))
+        if self._last_render_key is None or self._last_render_key[0] != self.state.text:
+            return  # do not map new editor text against the old debounced preview
+        editor_bar = self.editor.verticalScrollBar()
         reader_bar = self.reader.verticalScrollBar()
-        reader_bar.setValue(max(reader_bar.minimum(), min(reader_bar.maximum(), target)))
+        if editor_bar.maximum() == editor_bar.minimum():
+            return  # a short source can still render taller than its viewport
+        if self._reader_map_dirty:
+            self.rebuild_reader_line_map()
+        target = linked_target(self._reader_line_positions, self._editor_source_position(),
+                               editor_bar.value(), editor_bar.minimum(), editor_bar.maximum(),
+                               reader_bar.minimum(), reader_bar.maximum(), self.editor.blockCount())
+        reader_bar.setValue(target)
 
     def sync_reader_to_editor_cursor(self, cursor_y: float | None = None) -> None:
         # Compatibility entry point retained for older calls; scrolling is now
@@ -745,14 +792,40 @@ class SwarTab(QWidget):
             allow_online_links=self.state.network_mode == "online",
             story_collapsed=self.story_collapsed_sections,
         )
-        self.reader.setHtml(html)
+        html = scale_nonheader_html(html, self.state.doc, self.reader_font_scale)
+        self._render_generation += 1
+        generation = self._render_generation
+        self._reader_map_dirty = True
+        was_syncing = self._syncing_scroll
+        self._syncing_scroll = True
+        try:
+            self.reader.setHtml(html)
+        finally:
+            self._syncing_scroll = was_syncing
         self._last_render_key = render_key
-        QTimer.singleShot(0, lambda state=view: self._finish_render_layout(state))
+        QTimer.singleShot(0, lambda state=view, g=generation: self._finish_render_layout(state) if g == self._render_generation else None)
         self.shell.update_footer()
 
     def _finish_render_layout(self, state: dict[str, float | int] | None) -> None:
         self.rebuild_reader_line_map()
         self.restore_view_position(state)
+
+    def change_reader_font_scale(self, direction: int) -> None:
+        value = min(2.5, max(0.65, round(self.reader_font_scale + 0.1 * direction, 2)))
+        if value == self.reader_font_scale:
+            return
+        self.reader_font_scale = value
+        self._last_render_key = None
+        # Current SWAR retains both caret/reader positions across a rerender.
+        position = self.reader.verticalScrollBar().value()
+        if hasattr(self, 'story_collapsed_sections'):
+            # Modern SWAR: preserve linked scrolling, teleprompter and source map.
+            self.parse_and_render(force=True, restore_state=self.capture_view_position())
+        else:
+            # Earlier SWAR: retain its simple scroller.
+            self.parse_and_render()
+            self.reader.verticalScrollBar().setValue(position)
+        self.shell.statusBar().showMessage(f'Reader body font: {value:.0%}', 1800)
 
     def set_mode(self, mode: str) -> None:
         view = self.capture_view_position()
@@ -975,8 +1048,12 @@ class SwarTab(QWidget):
         """Move both panes from editor source lines, independent of mouse side."""
         editor_bar = self.editor.verticalScrollBar()
         self._syncing_scroll = True
-        editor_bar.setValue(max(editor_bar.minimum(), min(editor_bar.maximum(), editor_bar.value() + int(amount))))
-        self.sync_reader_to_editor_scroll()
+        if editor_bar.maximum() == editor_bar.minimum():
+            reader_bar = self.reader.verticalScrollBar()
+            reader_bar.setValue(reader_bar.value() + int(amount) * max(1, self.reader.fontMetrics().lineSpacing()))
+        else:
+            editor_bar.setValue(max(editor_bar.minimum(), min(editor_bar.maximum(), editor_bar.value() + int(amount))))
+            self.sync_reader_to_editor_scroll()
         self._syncing_scroll = False
         self.sync_scroll_value()
 
@@ -1003,11 +1080,15 @@ class SwarTab(QWidget):
         proxy_bar.blockSignals(False)
 
     def sync_scroll_range(self, *_args) -> None:
+        if _args:
+            self._invalidate_reader_map()
         if self._syncing_scroll:
             return
         editor_bar = self.editor.verticalScrollBar()
         self._mirror_bar(editor_bar, self.editor_scroll)
         self._mirror_bar(self.reader.verticalScrollBar(), self.reader_scroll)
+        if editor_bar.maximum() == editor_bar.minimum():
+            editor_bar = self.reader.verticalScrollBar()
         editor_span = max(1, editor_bar.maximum() - editor_bar.minimum())
         shared_single = max(1, round(SHARED_SCROLL_STEPS / editor_span))
         shared_page = max(
@@ -1037,8 +1118,12 @@ class SwarTab(QWidget):
             return
         ratio = max(0.0, min(1.0, value / float(SHARED_SCROLL_STEPS)))
         self._syncing_scroll = True
-        self._set_bar_ratio(self.editor.verticalScrollBar(), ratio)
-        self.sync_reader_to_editor_scroll()
+        editor_bar = self.editor.verticalScrollBar()
+        if editor_bar.maximum() == editor_bar.minimum():
+            self._set_bar_ratio(self.reader.verticalScrollBar(), ratio)
+        else:
+            self._set_bar_ratio(editor_bar, ratio)
+            self.sync_reader_to_editor_scroll()
         self._syncing_scroll = False
         self.sync_scroll_value()
 
@@ -1076,7 +1161,7 @@ class SwarShellWindow(QMainWindow):
         self._teleprompter_timer.timeout.connect(self._teleprompter_tick)
         self._teleprompter_timer.start()
 
-        self.setWindowTitle("SWAR v0.7.1-rc1-r4 - Script Writer and Reader")
+        self.setWindowTitle("SWAR v0.7.1-rc1-r4 · Link & Scroll Update - Script Writer and Reader")
         self.resize(1040, 720)
         self.setMinimumSize(240, 260)
         self._build_ui()
@@ -1161,6 +1246,10 @@ class SwarShellWindow(QMainWindow):
         self.prev_find_action.setShortcut(QKeySequence.FindPrevious)
         self.prev_find_action.triggered.connect(lambda: self.find_next(False))
         tools_menu.addAction(self.prev_find_action)
+        self.replace_action = QAction("Find & Replace", self)
+        self.replace_action.setShortcut(QKeySequence("Ctrl+H"))
+        self.replace_action.triggered.connect(self.show_replace_panel)
+        tools_menu.addAction(self.replace_action)
         tools_menu.addSeparator()
         self.linked_scroll_action = QAction("Linked Scrolling", self)
         self.linked_scroll_action.setCheckable(True)
@@ -1185,6 +1274,7 @@ class SwarShellWindow(QMainWindow):
         self.addAction(self.find_action)
         self.addAction(self.next_find_action)
         self.addAction(self.prev_find_action)
+        self.addAction(self.replace_action)
 
         self.theme_box = QComboBox()
         self.theme_box.setMaximumWidth(98)
@@ -1236,9 +1326,14 @@ class SwarShellWindow(QMainWindow):
     def _build_find_panel(self) -> None:
         self.find_panel = QWidget()
         self.find_panel.setObjectName("findPanel")
-        row = QHBoxLayout(self.find_panel)
-        row.setContentsMargins(6, 3, 6, 3)
+        panel_layout = QVBoxLayout(self.find_panel)
+        panel_layout.setContentsMargins(6, 3, 6, 3)
+        panel_layout.setSpacing(3)
+        search_row = QWidget()
+        row = QHBoxLayout(search_row)
+        row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(4)
+        panel_layout.addWidget(search_row)
         self.find_label = QLabel("Find:")
         self.find_input = QLineEdit()
         self.find_input.setPlaceholderText("Search current tab...")
@@ -1260,6 +1355,22 @@ class SwarShellWindow(QMainWindow):
         row.addWidget(prev_button)
         row.addWidget(next_button)
         row.addWidget(close_button)
+        self.replace_row = QWidget()
+        replace_layout = QHBoxLayout(self.replace_row)
+        replace_layout.setContentsMargins(0, 0, 0, 0)
+        replace_layout.setSpacing(4)
+        replace_layout.addWidget(QLabel("Replace:"))
+        self.replace_input = QLineEdit()
+        self.replace_input.setPlaceholderText("Replace with... (blank deletes)")
+        replace_layout.addWidget(self.replace_input, 1)
+        replace_one = QPushButton("Replace This One")
+        replace_all = QPushButton("Replace All")
+        replace_one.clicked.connect(self.replace_this_one)
+        replace_all.clicked.connect(self.replace_all)
+        replace_layout.addWidget(replace_one)
+        replace_layout.addWidget(replace_all)
+        panel_layout.addWidget(self.replace_row)
+        self.replace_row.hide()
         self.find_panel.hide()
 
     def _build_teleprompter_bar(self) -> None:
@@ -1500,10 +1611,75 @@ class SwarShellWindow(QMainWindow):
         dialog.exec()
 
     def show_find_panel(self) -> None:
+        self.replace_row.hide()
         self.find_panel.show()
         self.find_input.setFocus()
         self.find_input.selectAll()
         self._find_text_changed(self.find_input.text())
+
+    def show_replace_panel(self) -> None:
+        tab = self.active_tab()
+        if tab is None:
+            return
+        if tab.state.mode == 'reader':
+            self.change_mode('Editor')
+            if tab.state.mode == 'reader':
+                return  # Reader-only sessions require the normal edit permission.
+        self.find_panel.show()
+        self.replace_row.show()
+        self.find_input.setFocus()
+        self.find_input.selectAll()
+        self._find_text_changed(self.find_input.text())
+
+    def _editable_replace_tab(self):
+        tab = self.active_tab()
+        if not tab or tab.state.mode not in {'editor', 'split', 'story'}:
+            self.statusBar().showMessage('Open Editor or Split to replace text.', 1700)
+            return None
+        return tab
+
+    def replace_this_one(self) -> None:
+        tab = self._editable_replace_tab()
+        if tab is None or not self.find_input.text():
+            return
+        query = self.find_input.text()
+        cursor = tab.editor.textCursor()
+        value = cursor.selectedText().replace('\u2029', '\n')
+        match = value == query if self.find_case_box.isChecked() else value.casefold() == query.casefold()
+        if not match:
+            self.find_next(True)
+            cursor = tab.editor.textCursor()
+            value = cursor.selectedText().replace('\u2029', '\n')
+            match = value == query if self.find_case_box.isChecked() else value.casefold() == query.casefold()
+        if not match:
+            return
+        cursor.insertText(self.replace_input.text())
+        tab.editor.setTextCursor(cursor)
+        self.find_next(True)
+        self.statusBar().showMessage('Replaced one (unsaved).', 1700)
+
+    def replace_all(self) -> None:
+        tab = self._editable_replace_tab()
+        if tab is None or not self.find_input.text():
+            return
+        query = self.find_input.text()
+        matches = find_matches(tab.current_text(), query, case_sensitive=self.find_case_box.isChecked())
+        if not matches:
+            self.statusBar().showMessage('No matches found.', 1600)
+            return
+        cursor = tab.editor.textCursor()
+        cursor.beginEditBlock()  # Replace All is a single Undo operation.
+        # Use Python string offsets (Unicode codepoints), not QTextCursor
+        # UTF-16 offsets: scripts often contain emoji and other astral glyphs.
+        replacement = self.replace_input.text()
+        updated = tab.current_text()
+        for match in reversed(matches):
+            updated = updated[:match.start] + replacement + updated[match.end:]
+        cursor.select(QTextCursor.SelectionType.Document)
+        cursor.insertText(updated)
+        cursor.endEditBlock()
+        self._find_text_changed(query)
+        self.statusBar().showMessage(f'Replaced {len(matches)} matches (unsaved).', 2700)
 
     def hide_find_panel(self) -> None:
         self.find_panel.hide()
@@ -1971,7 +2147,35 @@ class SwarShellWindow(QMainWindow):
         else:
             out = auto_save_path("txt").with_name("untitled_outline.txt")
             out.write_text("\n\n" + tab.state.doc.header_first_line + "\n\n" + "\n".join(tab.state.doc.source_links) + "\n\n", encoding="utf-8")
-        self.statusBar().showMessage(f"Outline exported: {out}", 3200)
+        if self.reader_only:
+            self.statusBar().showMessage(f'Outline exported: {out} (reader-only: no script edit)', 3800)
+            return
+        if (tab.state.path or '').lower().endswith('.arcs') or tab.state.mode == 'story':
+            self.statusBar().showMessage(f'Outline exported: {out} (Story left unchanged)', 3700)
+            return
+        old_text = tab.current_text()
+        updated, added = append_storage_footer(old_text, tab.state.doc.source_links)
+        if added:
+            cursor = tab.editor.textCursor()
+            # Apply only the changed interval (Qt counts UTF-16 code units).
+            start = 0
+            while start < min(len(old_text), len(updated)) and old_text[start] == updated[start]:
+                start += 1
+            suffix = 0
+            while (suffix < min(len(old_text), len(updated)) - start
+                   and old_text[-suffix-1] == updated[-suffix-1]):
+                suffix += 1
+            old_end = len(old_text) - suffix
+            new_end = len(updated) - suffix
+            cursor.setPosition(len(old_text[:start].encode('utf-16-le')) // 2)
+            cursor.setPosition(len(old_text[:old_end].encode('utf-16-le')) // 2, QTextCursor.MoveMode.KeepAnchor)
+            cursor.beginEditBlock()
+            cursor.insertText(updated[start:new_end])
+            cursor.endEditBlock()
+            tab.editor.setTextCursor(cursor)
+            self.statusBar().showMessage(f'Outline exported: {out}; storage updated (Save to keep)', 4100)
+        else:
+            self.statusBar().showMessage(f'Outline exported: {out}; storage unchanged (complete or unclosed box)', 3600)
 
     def insert_snippet(self, snippet: Snippet) -> None:
         tab = self.active_tab()
@@ -2210,7 +2414,32 @@ def run_shell(file_path: str | None = None, udata_path: str = "SWAR.udata", read
         print("Install on Kubuntu with: python3 -m pip install PySide6", file=sys.stderr)
         print(f"Import error: {_PYSIDE_IMPORT_ERROR}", file=sys.stderr)
         return 2
+
+    default_app_name = "Dcpdeckreader" if reader_only else "Swarstandard"
+    default_display_name = "SWAR Reader" if reader_only else "SWAR Standard"
+    default_desktop_file = "swar-reader" if reader_only else "swar-standard"
+
+    app_name = os.environ.get("SWAR_QT_APP_NAME", default_app_name).strip() or default_app_name
+    display_name = os.environ.get("SWAR_QT_DISPLAY_NAME", default_display_name).strip() or default_display_name
+    desktop_file = os.environ.get("SWAR_QT_DESKTOP_FILE", default_desktop_file).strip() or default_desktop_file
+    icon_path = os.environ.get("SWAR_ICON_FILE", "").strip()
+
+    if sys.argv:
+        sys.argv[0] = app_name
+    QApplication.setApplicationName(app_name)
+    QGuiApplication.setDesktopFileName(desktop_file)
+
     app = QApplication(sys.argv)
+    app.setApplicationName(app_name)
+    app.setApplicationDisplayName(display_name)
+    app.setDesktopFileName(desktop_file)
+
+    icon = QIcon(icon_path) if icon_path and Path(icon_path).is_file() else QIcon()
+    if not icon.isNull():
+        app.setWindowIcon(icon)
+
     win = SwarShellWindow(file_path=file_path, udata_path=udata_path, reader_only=reader_only)
+    if not icon.isNull():
+        win.setWindowIcon(icon)
     win.show()
     return app.exec()
