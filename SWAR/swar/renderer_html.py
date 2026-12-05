@@ -6,6 +6,7 @@ from urllib.parse import quote
 
 from .parser import ScriptDoc, Block, SwarParser, _normalize_color_profile
 from .themes import Theme, get_theme
+from .markdown_links import HTML_MARKDOWN_LINK_RE, HTML_AUTOLINK_RE, normalized_web_url, bare_web_url
 
 
 RED_ARROW = "#ff4040"
@@ -18,6 +19,10 @@ STORY_LEFT_COLOR = "#5fc8ff"
 STORY_RIGHT_COLOR = "#ff9bcf"
 STORY_CENTER_COLOR = "#ffd75a"
 STORY_DIRECTIVE_COLOR = "#8ce6a2"
+
+
+def _line_anchor(line: int) -> str:
+    return f'<a name="swar-line-{max(1, int(line))}" style="font-size:0; line-height:0;">&#8203;</a>'
 
 
 def render_doc_html(
@@ -45,7 +50,7 @@ def render_doc_html(
         # Zero-width named anchors let Split/Story map editor source lines to
         # exact rendered Y positions.  They account for tall boxes and vertical
         # gap marks without adding visible content.
-        parts.append(f'<a name="swar-line-{max(1, int(block.line_start))}" style="font-size:0; line-height:0;">&#8203;</a>')
+        parts.append(_line_anchor(block.line_start))
         fancy_variant = 1 if block.kind == "markdown_fenced_box" and last_real_kind in {"markdown_fenced_box", "arrow_title"} else 0
         html = render_block(
             block,
@@ -64,7 +69,7 @@ def render_doc_html(
 
     if doc.blocks:
         final_line = max(int(block.line_end) for block in doc.blocks) + 1
-        parts.append(f'<a name="swar-line-{final_line}" style="font-size:0; line-height:0;">&#8203;</a>')
+        parts.append(_line_anchor(final_line))
     if doc.warnings:
         parts.append('<div class="warnings"><b>Parser warnings:</b><br>')
         parts.extend(escape(w) + "<br>" for w in doc.warnings)
@@ -308,7 +313,7 @@ def render_block(
         return _render_arrow(block, theme)
 
     if kind == "important":
-        body_html = _format_important_html(text, theme, block.attrs.get("line_colors"))
+        body_html = _format_important_html(text, theme, block.attrs.get("line_colors"), block.attrs.get("body_source_lines"), block.line_start)
         arrow_count = int(block.attrs.get("arrow_count", 2))
         label = "IMPORTANT" if arrow_count == 2 else "IMPORTANT VERBATIM"
         rail = "!!   !!   !!"
@@ -360,7 +365,7 @@ def render_block(
         return f'<{tag} class="md-heading md-h{level}">{_inline_markdown(escape(text), theme)}</{tag}>'
 
     if kind == "markdown_table":
-        return _render_markdown_table(text, theme, block.attrs.get("row_colors"))
+        return _render_markdown_table(text, theme, block.attrs.get("row_colors"), block.line_start)
 
     return f'<p class="plain" style="margin-left:{margin}px">{_inline_markdown(escape(text), theme)}</p>'
 
@@ -454,7 +459,7 @@ def _transition_class(text: str) -> str:
     return ""
 
 
-def _format_important_html(text: str, theme: Theme, line_colors: list[str | None] | None = None) -> str:
+def _format_important_html(text: str, theme: Theme, line_colors: list[str | None] | None = None, source_lines: list[int] | None = None, start_line: int = 0) -> str:
     lines = text.splitlines() or [text]
     out: list[str] = []
     for i, line in enumerate(lines):
@@ -468,7 +473,7 @@ def _format_important_html(text: str, theme: Theme, line_colors: list[str | None
         normalized = " ".join(clean.split())
         line_html = (
             f'<div class="important-line important-line-{min(i, 8)}">'
-            f'{_inline_markdown(escape(normalized), theme)}</div>'
+            f'{_line_anchor(source_lines[i]) if source_lines and i < len(source_lines) and source_lines[i] > start_line else ""}{_inline_markdown(escape(normalized), theme)}</div>'
         )
         color = line_colors[i] if line_colors and i < len(line_colors) else None
         out.append(_apply_color_profile(line_html, color, theme, local=True))
@@ -1014,7 +1019,7 @@ def _render_fenced_box(block: Block, theme: Theme, fancy_variant: int = 0) -> st
     variant = " fancy-alt" if fancy_variant else ""
     unclosed = " fancy-unclosed" if block.attrs.get("unclosed") else ""
     margin = min(80, max(0, block.level * 22))
-    body_html = _format_fenced_body(block.text or "", theme, block.attrs.get("line_colors"))
+    body_html = _format_fenced_body(block.text or "", theme, block.attrs.get("line_colors"), block.attrs.get("body_source_lines"))
     nameplate = f'<div class="fancy-label">{_inline_markdown(escape(label), theme)}</div>' if label else ""
     return f'''
     <table class="fancy-box{variant}{unclosed}" width="100%" cellpadding="0" cellspacing="0" style="margin-left:{margin}px">
@@ -1028,13 +1033,14 @@ def _render_fenced_box(block: Block, theme: Theme, fancy_variant: int = 0) -> st
     </table>'''
 
 
-def _format_fenced_body(text: str, theme: Theme, line_colors: list[str | None] | None = None) -> str:
+def _format_fenced_body(text: str, theme: Theme, line_colors: list[str | None] | None = None, source_lines: list[int] | None = None) -> str:
     lines = text.splitlines() or [text]
     out: list[str] = []
     for line_index, line in enumerate(lines):
         clean = line.strip()
+        anchor = _line_anchor(source_lines[line_index]) if source_lines and line_index < len(source_lines) else ""
         if not clean:
-            out.append('<div class="fancy-gap"></div>')
+            out.append(f'<div class="fancy-gap">{anchor}</div>')
             continue
         list_match = re.match(r"^(?:[-+]|\d+[.)]|-#)\s+(.+)$", clean)
         task_match = re.match(r"^-\s*\[([ xX])\]\s+(.+)$", clean)
@@ -1046,6 +1052,9 @@ def _format_fenced_body(text: str, theme: Theme, line_colors: list[str | None] |
             line_html = f'<div class="fancy-line fancy-list">{_inline_markdown(escape(list_match.group(1)), theme)}</div>'
         else:
             line_html = f'<div class="fancy-line">{_inline_markdown(escape(clean), theme)}</div>'
+        if anchor:
+            at = line_html.index(">") + 1
+            line_html = line_html[:at] + anchor + line_html[at:]
         color = line_colors[line_index] if line_colors and line_index < len(line_colors) else None
         out.append(_apply_color_profile(line_html, color, theme, local=True))
     return "\n".join(out) if out else '<div class="fancy-line"></div>'
@@ -1071,7 +1080,7 @@ def _render_percent_list(block: Block, theme: Theme) -> str:
         else:
             cls = "alt5" if idx % 2 == 0 else "alt4"
         width = max(2, min(100, int((pct / goal) * 100)))
-        item_html = f'<div class="md-percent-item {cls}"><span class="pct">{pct}%</span><span class="pct-label">{_inline_markdown(label, theme)}</span><span class="pct-bar"><span style="width:{width}%"></span></span></div>'
+        item_html = f'<div class="md-percent-item {cls}">{_line_anchor(block.line_start + idx) if idx else ""}<span class="pct">{pct}%</span><span class="pct-label">{_inline_markdown(label, theme)}</span><span class="pct-bar"><span style="width:{width}%"></span></span></div>'
         out.append(_apply_color_profile(item_html, item.get("color_profile"), theme, local=True))
     out.append('</div>')
     return "\n".join(out)
@@ -1103,20 +1112,20 @@ def _split_markdown_table_cells(line: str) -> list[str]:
     return cells
 
 
-def _render_markdown_table(raw: str, theme: Theme, row_colors: list[str | None] | None = None) -> str:
-    rows: list[tuple[list[str], str | None]] = []
+def _render_markdown_table(raw: str, theme: Theme, row_colors: list[str | None] | None = None, start_line: int | None = None) -> str:
+    rows: list[tuple[list[str], str | None, int]] = []
     for line_index, line in enumerate(raw.splitlines()):
         raw_cells = _split_markdown_table_cells(line)
         if raw_cells and all(re.fullmatch(r":?-{3,}:?", c.strip()) for c in raw_cells):
             continue
         row_color = row_colors[line_index] if row_colors and line_index < len(row_colors) else None
-        rows.append(([escape(c) for c in raw_cells], row_color))
+        rows.append(([escape(c) for c in raw_cells], row_color, line_index))
     if not rows:
         return ""
     html = ['<table class="md-table">']
-    for r, (cells, row_color) in enumerate(rows):
+    for r, (cells, row_color, line_index) in enumerate(rows):
         tag = "th" if r == 0 else "td"
-        row_html = "<tr>" + "".join(f"<{tag}>{_inline_markdown(c, theme)}</{tag}>" for c in cells) + "</tr>"
+        row_html = "<tr>" + "".join(f"<{tag}>{_line_anchor(start_line + line_index) if start_line is not None and j == 0 and r > 0 else ''}{_inline_markdown(c, theme)}</{tag}>" for j, c in enumerate(cells)) + "</tr>"
         html.append(_apply_color_profile(row_html, row_color, theme, local=True))
     html.append("</table>")
     return "\n".join(html)
@@ -1400,29 +1409,37 @@ def _inline_markdown(safe_text: str, theme: Theme, *, allow_links: bool = True) 
     Input is already HTML-escaped. Code spans are protected first so their
     contents act as a syntax breakout and are never recursively styled.
     """
+    if allow_links:
+        direct = bare_web_url(unescape(safe_text))
+        if direct:
+            return f'<a class="inline-copy-link" href="{_copy_href(direct)}" title="Click to copy link">{safe_text}</a>'
     code_tokens: list[str] = []
     link_tokens: list[str] = []
     staged, escape_tokens = _protect_backslash_escapes(safe_text)
 
     def hold_code(match: re.Match[str]) -> str:
-        code_tokens.append(f"<code>{match.group(1)}</code>")
+        code_tokens.append(f"<code>{match.group(2)}</code>")
         return f"@@SWAR_CODE_{len(code_tokens) - 1}@@"
 
-    staged = re.sub(r"`([^`\n]+)`", hold_code, staged)
+    staged = re.sub(r"(`+)([^\n]*?)\1(?!`)", hold_code, staged)
 
     if allow_links:
         def hold_link(match: re.Match[str]) -> str:
-            label = _inline_markdown(match.group(1), theme, allow_links=False)
-            raw_url = unescape(match.group(2).strip())
-            normalized = "https://" + raw_url if raw_url.lower().startswith("www.") else raw_url
-            if not re.match(r"^https?://", normalized, re.IGNORECASE):
+            groups = match.groupdict()
+            raw_url = groups.get("angle") or groups.get("url") or ""
+            for index, value in enumerate(escape_tokens):
+                raw_url = raw_url.replace(f"@@SWAR_ESC{index}@@", value)
+            normalized = normalized_web_url(raw_url)
+            if not normalized:
                 return match.group(0)
+            label = _inline_markdown(groups.get("label") or escape(normalized), theme, allow_links=False)
             href = _copy_href(normalized)
             link_tokens.append(
                 f'<a class="inline-copy-link" href="{href}" title="Click to copy link">{label}</a>'
             )
             return f"@@SWAR_LINK_{len(link_tokens) - 1}@@"
-        staged = re.sub(r"\[([^]\n]+)\]\(((?:https?://|www\.)[^\s)]+)\)", hold_link, staged, flags=re.IGNORECASE)
+        staged = HTML_MARKDOWN_LINK_RE.sub(hold_link, staged)
+        staged = HTML_AUTOLINK_RE.sub(hold_link, staged)
 
     staged = _replace_inline_arrows(staged)
     staged, script_tokens = _protect_super_sub_markup(staged)
